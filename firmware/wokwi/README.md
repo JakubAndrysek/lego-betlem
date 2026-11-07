@@ -1,9 +1,10 @@
 # Wokwi: CLI testy a web přes privátní síť
 
 Konfigurace je v `firmware/wokwi.toml`, zapojení v `firmware/diagram.json`.
-Virtuální ESP32-S3-DevKitC-1 má 8 MB flash, žádnou PSRAM, osm PWM signálů
-na logickém analyzátoru a 16 směrových kontrolek s rezistory. Nejde o model
-mechaniky motorů ani výkonové části L298N.
+Virtuální ESP32-S3-DevKitC-1 má 8 MB flash, žádnou PSRAM a jednu zelenou
+LED s 1k rezistorem na GPIO4 místo relé. Logický analyzátor sleduje GPIO4
+(D0) a rezervní GPIO5 (D1). Výchozí `RELAY_ACTIVE_LEVEL=1`: rozsvícená LED
+znamená zapnuté napájení původní jednotky. Mega se zde nesimuluje.
 
 ## Nejdřív přelož firmware pro simulátor
 
@@ -41,8 +42,8 @@ existují; hodnotu tokenu nástroje nevypisují.
 ./tools/wokwi.sh test
 ```
 
-Scénář `boot.test.yaml` čeká na start HTTP serveru a ověřuje, že všech osm
-PWM výstupů je nulových. `Guru Meditation` je chyba; samotný timeout není
+Scénář `boot.test.yaml` čeká na start HTTP serveru a ověřuje, že GPIO4 i GPIO5
+jsou při bootu neaktivní (LOW pro výchozí polaritu). `Guru Meditation` je chyba; samotný timeout není
 úspěch. Sériový záznam je v ignorované složce `firmware/wokwi-artifacts/`.
 
 Samostatný interaktivní CLI běh:
@@ -76,7 +77,7 @@ netvrdíme, že samotné CLI otevře lokální port 8180.
    http://host.wokwi.internal:8081/v1/rest/last/mock-token/transactions.json
    ```
 
-5. Přidej testovací dar a sleduj web / směrové kontrolky:
+5. Přidej testovací dar a sleduj web / LED napájení:
 
    ```sh
    python3 tools/fio_mock/cli.py donate --amount 50 --name 'Test' --message 'Wokwi'
@@ -95,8 +96,8 @@ netvrdíme, že samotné CLI otevře lokální port 8180.
    ```
 
    Test vyžaduje `simulation_build=true`, takže odmítne mutace na běžné
-   fyzické instalaci. Ověří přihlášení, CSRF, konfiguraci osmi motorů,
-   časově omezený test/Stop a zápis/zachování/smazání testovacího tokenu.
+   fyzické instalaci. Ověří přihlášení, CSRF, konfiguraci relé,
+   ruční spuštění, doběh, pravidelnou ukázku, pozastavení/Resume a zápis/zachování/smazání testovacího tokenu.
    Produkční režim při tom nikdy neaktivuje.
 
 Přesměrování `localhost:8180` → `target:80` je již v `wokwi.toml`. Po skončení
@@ -110,7 +111,7 @@ interaktivní práce simulaci zastav; lokální mock ukonči Ctrl+C.
 - [Automatické scénáře](https://docs.wokwi.com/wokwi-ci/automation-scenarios)
 - [Zdroj CLI simulateCommand](https://github.com/wokwi/wokwi-cli/blob/main/packages/cli/src/commands/simulate.ts)
 
-## Ověřený stav 2026-11-05
+## Ověřený stav předchozí plné verze 2026-11-05
 
 - CLI0.28.1: skutečný ESP-IDF6.0.2 boot a YAML kontrola osmi PWM prošly.
 - VS Code4.1.0: privátní brána zpřístupnila skutečný web virtuálního ESP
@@ -121,3 +122,29 @@ interaktivní práce simulaci zastav; lokální mock ukonči Ctrl+C.
 - Produkční Fio je sestavené, ale nebyl použit reálný token ani účet.
 - Veřejný simulační profil používá1000 KDFiterací; hardware60000.
   Oprava PBKDF2 průběžně uvolňuje RTOS, watchdog se nevypíná.
+
+## Testování varianty s relé
+
+`tools/wokwi_web_test.py --check-donation` testuje aktuální reléovou verzi.
+Mění pouze veřejnou simulaci: ruční běh 2 s, ukázka 2 s po intervalu 5 s,
+Stop a Resume, pak dar z místního mocku. Obnoví původní časy a nechá relé
+vypnuté s pozastavenou automatikou. Bez skutečného Fio tokenu.
+
+## Ověření reléové verze 2026-11-07
+
+- ESP-IDF 6.0.2: běžný dry-run build i Wokwi build úspěšné.
+- Host ASan/UBSan: relay_core, bank_protocol, settings_core a PBKDF2 úspěšné.
+- Wokwi CLI 0.28.1: scénář dokončen, GPIO4 i GPIO5 po bootu LOW.
+- Skutečné HTTP API přes VS Code gateway: přihlášení, velká cookie,
+  CSRF, skrytí/zápis/zachování/smazání tokenu, ruční spuštění, doběh,
+  blokace Stop, pravidelná ukázka, Resume a příchozí mock platba prošly.
+- Export logického analyzátoru `firmware/wokwi.vcd` (lokální, ignorovaný):
+  GPIO4 ruční běh přibližně 19,292–21,308 s; ukázka 33,432–35,432 s;
+  příprava bankovního testu 37,011–38,012 s; dar 41,704–43,393 s
+  (test jej následně vypnul). GPIO5 po inicializaci zůstalo LOW.
+- Před inicializací jsou oba virtuální vstupy HIGH; odpovídající neaktivní
+  úroveň při resetu musí na skutečném modulu zajistit hardware.
+- Přepnutí `RELAY_ACTIVE_LEVEL` 0 i 1 ověřeno kompilátorem; aktivní LOW
+  modul fyzicky testován nebyl. Wokwi LED scénář používá HIGH.
+- JavaScript webu prošel `node --check`, změny prošly `git diff --check`.
+- Do fyzických desek se nenahrávalo, reálné bankovní API se nepoužilo.

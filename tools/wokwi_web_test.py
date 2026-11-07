@@ -46,7 +46,7 @@ def main():
             return error.code, None
 
     code, _ = request('/api/config', authenticated=False)
-    assert code in (401, 403), 'Motor configuration must require authentication'
+    assert code in (401, 403), 'Relay configuration must require authentication'
     code, auth = request('/api/auth')
     assert code == 200 and not auth['authenticated']
     code, login = request('/api/login', 'POST', {'password': 'wokwi-test-only'})
@@ -72,20 +72,54 @@ def main():
     assert code in (401, 403), 'Mutation with wrong CSRF must fail'
     print('PASS: secret redaction and CSRF protection')
 
-    code, status = request('/api/status')
-    assert code == 200 and len(status['motors']) == 8
-    code, config = request('/api/config')
-    assert code == 200 and len(config['motors']) == 8
-    code, _ = request('/api/run', 'POST', {'duration_s': 5, 'motor_id': 0}, csrf)
-    assert code == 200
-    code, status = request('/api/status')
-    assert code == 200 and status['running']
+    code, original = request('/api/config')
+    assert code == 200 and 'motors' not in original
     code, _ = request('/api/stop', 'POST', {}, csrf)
     assert code == 200
+    test_config = dict(original, demo_enabled=False, manual_duration_s=2,
+                       donation_duration_s=10, demo_interval_s=5, demo_duration_s=2)
+    code, _ = request('/api/config', 'PUT', test_config, csrf)
+    assert code == 200
+    code, _ = request('/api/run', 'POST', {'duration_s': 0}, csrf)
+    assert code == 400
+    code, _ = request('/api/run', 'POST', {}, csrf)
+    assert code == 200
     code, status = request('/api/status')
-    assert code == 200 and not status['running']
-    assert all(m['duty'] == 0 for m in status['motors'])
-    print('PASS: motor test and global stop')
+    assert code == 200 and status['running'] and status['source'] == 'manual'
+    assert status['relay_pin'] == 4 and status['relay_active_level'] == 1
+    assert not status['reserved_relay_on']
+    code, _ = request('/api/config', 'PUT', test_config, csrf)
+    assert code == 400, 'Configuration must not change while relay is on'
+
+    def wait_status(predicate, timeout=15):
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            code, current = request('/api/status')
+            assert code == 200 and not current['reserved_relay_on']
+            if predicate(current):
+                return current
+            time.sleep(0.2)
+        raise AssertionError('Timed out waiting for relay state')
+
+    wait_status(lambda s: not s['running'])
+    code, _ = request('/api/stop', 'POST', {}, csrf)
+    assert code == 200
+    test_config['demo_enabled'] = True
+    code, _ = request('/api/config', 'PUT', test_config, csrf)
+    assert code == 200
+    time.sleep(6)
+    code, status = request('/api/status')
+    assert code == 200 and not status['running'] and status['automation_paused']
+    code, _ = request('/api/resume', 'POST', {}, csrf)
+    assert code == 200
+    wait_status(lambda s: s['running'] and s['source'] == 'schedule')
+    wait_status(lambda s: not s['running'])
+    code, _ = request('/api/stop', 'POST', {}, csrf)
+    assert code == 200
+    test_config['demo_enabled'] = False
+    code, _ = request('/api/config', 'PUT', test_config, csrf)
+    assert code == 200
+    print('PASS: manual run, timed OFF, periodic demo, paused automation, GPIO5 reserved')
 
     # Force disabled bank mode before storing the disposable token: never call Fio.
     public_test_token = 'WokwiOnlyTestToken' + '0' * (64 - len('WokwiOnlyTestToken'))
@@ -123,15 +157,19 @@ def main():
         while time.monotonic() < deadline:
             code, status = request('/api/status')
             if code == 200 and status.get('donor') == donor_name:
-                assert status['running'] and status['remaining_s'] > 0
+                assert status['running'] and status['remaining_s'] > 0 and status['source'] == 'donation'
                 break
             time.sleep(2)
         else:
             raise AssertionError('Mock donation did not reach the simulated ESP within 80s')
         code, _ = request('/api/stop', 'POST', {}, csrf)
         assert code == 200
-        print('PASS: local mock donation reached firmware and started the scene')
+        print('PASS: local mock donation reached firmware and switched on the Mega power relay')
 
+    code, _ = request('/api/stop', 'POST', {}, csrf)
+    assert code == 200
+    code, _ = request('/api/config', 'PUT', original, csrf)
+    assert code == 200
     code, _ = request('/api/logout', 'POST', {}, csrf)
     assert code == 200
     code, _ = request('/api/status')

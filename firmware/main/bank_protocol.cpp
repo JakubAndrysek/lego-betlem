@@ -1,5 +1,5 @@
 #include "bank_protocol.h"
-#include "motor_core.h"
+#include <limits>
 #include "cJSON.h"
 #include <algorithm>
 #include <cmath>
@@ -25,4 +25,17 @@ bool parse_bank(const std::string &body,std::vector<Donation> &result){
         result.push_back(d);
     }
     cJSON_Delete(root);std::sort(result.begin(),result.end(),[](const Donation &a,const Donation &b){return a.id<b.id;});return true;
+}
+
+bool parse_transaction_id(const char *s,uint64_t &id) {
+    if(!s||!*s) return false;
+    uint64_t n=0;
+    for(;*s;s++) {
+        if(*s<'0'||*s>'9') return false;
+        unsigned digit=*s-'0';
+        if(n>(std::numeric_limits<uint64_t>::max()-digit)/10) return false;
+        n=n*10+digit;
+    }
+    if(n==0) return false;
+    id=n;return true;
 }

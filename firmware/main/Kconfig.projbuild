@@ -1,11 +1,7 @@
 menu "Betlem"
 config BETLEM_DRIVE_OUTPUTS
-    bool "Enable physical motor outputs (verify wiring first)"
+    bool "Enable physical relay outputs (verify wiring first)"
     default n
-config BETLEM_PWM_HZ
-    int "PWM frequency Hz (requires mechanical verification)"
-    range 50 20000
-    default 490
 config BETLEM_WIFI_SSID
     string "Wi-Fi station SSID"
     default ""

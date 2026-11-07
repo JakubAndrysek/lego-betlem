@@ -1,19 +1,22 @@
 # LEGO Betlém
 
-Migrace osmi DC motorů z Arduino Mega na **ESP32-S3 DevKit bez PSRAM**,
-webové nastavení a spouštění scény podle příchozích darů.
+Původní **Arduino Mega, LCD, motory i jeho firmware zůstávají beze změny**.
+ESP32-S3 DevKit bez PSRAM přidává Wi-Fi/web, bankovní API a časované zapínání
+napájení celé původní jednotky přes relé na **GPIO4**. **GPIO5** je rezervní.
 
-- [Zapojení ESP a čtyř konektorů podle krabičky](docs/02-hardware-a-zapojeni-esp32s3.md)
-- [Interaktivní rozložení konektorů](docs/esp32s3-zapojeni.html)
-- [Návrh nového systému a další kroky](docs/06-plan-esp-idf-a-web.md)
-- [ESP-IDF firmware: sestavení a konfigurace](firmware/README.md)
-- [Python mock banky: terminálové dary a testy](tools/fio_mock/README.md)
-- [Wokwi: sestavení, simulátor a skutečný web přes localhost](firmware/wokwi/README.md)
-- [Záloha původní Mega](legacy/backups/2026-11-05-mega2560/README.md)
-- [Nastavení motorů získané z EEPROM](legacy/backups/2026-11-05-mega2560/nastaveni-motoru.md)
+- [Aktuální zapojení ESP + relé před Mega](docs/07-esp32-rele-pred-mega.md)
+- [ESP-IDF firmware a API](firmware/README.md)
+- [Wokwi: LED místo relé a integrační testy](firmware/wokwi/README.md)
+- [Python mock banky a dary z terminálu](tools/fio_mock/README.md)
+- [Záloha původního Mega](legacy/backups/2026-11-05-mega2560/README.md)
+- [Nastavení získané z EEPROM](legacy/backups/2026-11-05-mega2560/nastaveni-motoru.md)
 
-První firmware je vývojová verze s výchozí simulací výstupů. Správa Wi-Fi, přihlášení a bankovního tokenu funguje přes web. Produkční
-Fio používá ověřené HTTPS, ale dosud nebylo otestované skutečným tokenem.
-Časový rozvrh a další provozní funkce jsou následující etapy; omezení jsou
-v README firmware. Dokumentace obsahuje i původní studii, kterou nový návrh
-postupně nahrazuje.
+Web obsahuje ruční spuštění, pravidelné ukázky, nastavitelný čas za platbu,
+Stop s pozastavením automatiky, Wi-Fi/AP a změnu read-only bankovního tokenu.
+Polarita relé je v `firmware/main/board_pins.h`: `RELAY_ACTIVE_LEVEL` 1 pro HIGH,
+0 pro LOW. Běžný build má GPIO vypnuté, Wokwi profil je zapíná pro LED.
+
+Plná předchozí verze s přímým řízením osmi motorů je lokálně zachovaná ve větvi
+`archive/full-motor-controller-2026-11-07`, commit `a61d18a`. Starší studie v
+`docs/01` až `06` a původní HTML návrhy jsou historické; pro aktuální zapojení
+použij dokument 07. ESP napájej trvale před relé, původní napájení Mega neupravuj.

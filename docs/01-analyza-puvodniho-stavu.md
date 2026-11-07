@@ -1,3 +1,7 @@
+> **Historická studie přímého řízení motorů.** Aktuální varianta zachovává Mega
+> a spíná jeho napájení přes relé. Použij [aktuální zapojení 07](07-esp32-rele-pred-mega.md).
+> Původní měnič Mega neseřizuj podle této studie na 5 V.
+
 # Analýza původního stavu řízení LEGO Betlému
 
 Tento dokument detailně analyzuje původní technické řešení ovládání 8 stejnosměrných motorů pro LEGO betlém na základě [článku na blogu Tyfoza](https://tyfoza.github.io/posts/2022/12/ovladani-osmi-dc-motoru-zaroven/) a původního zdrojového kódu [`rizeni8xmotor.ino`](file:///Users/kuba/Documents/git/kuba/lego-betlem/legacy/rizeni8xmotor.ino).

@@ -1,3 +1,7 @@
+> **Historická studie přímého řízení motorů.** Aktuální varianta zachovává Mega
+> a spíná jeho napájení přes relé. Použij [aktuální zapojení 07](07-esp32-rele-pred-mega.md).
+> Původní měnič Mega neseřizuj podle této studie na 5 V.
+
 # Nové řízení Betlému: ESP-IDF a web
 
 Rozhodnutí z 2026-11-05. Základní ESP32-S3 DevKit **bez PSRAM**, původní čtyři

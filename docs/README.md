@@ -1,3 +1,7 @@
+> **Historická studie přímého řízení motorů.** Aktuální varianta zachovává Mega
+> a spíná jeho napájení přes relé. Použij [aktuální zapojení 07](07-esp32-rele-pred-mega.md).
+> Původní měnič Mega neseřizuj podle této studie na 5 V.
+
 # Modernizace řízení LEGO Betlému (ESP32-S3 & Fio API)
 
 > **Aktuální stav 2026-11-05:** vzniká první projekt čistého ESP-IDF pro

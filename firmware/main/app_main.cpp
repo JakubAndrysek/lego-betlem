@@ -1,4 +1,4 @@
-#include "motor_core.h"
+#include "relay_core.h"
 #include "board_pins.h"
 #include "bank_protocol.h"
 #include "device_settings.h"
@@ -13,7 +13,6 @@
 #include <vector>
 #include "cJSON.h"
 #include "driver/gpio.h"
-#include "driver/ledc.h"
 #include "esp_event.h"
 #include "esp_http_client.h"
 #include "esp_http_server.h"
@@ -28,10 +27,9 @@
 #include "nvs.h"
 #include "nvs_flash.h"
 static const char *TAG="betlem";
-static Config config;
-static Sequencer engine;
+static RelayConfig config;
+static PowerController engine;
 static SemaphoreHandle_t lock;
-static bool emergency_stop=false;
 static char poll_state[64]="disabled", donor[80]="", message[160]="";
 static uint64_t last_id=0;
 static int poll_http_status=0;
@@ -39,71 +37,49 @@ static int64_t last_poll_ms=0;
 static int64_t now_ms(){return esp_timer_get_time()/1000;}
 class Guard { public: Guard(){xSemaphoreTake(lock,portMAX_DELAY);} ~Guard(){xSemaphoreGive(lock);} };
 static esp_err_t save_blob(const char *key,const void *data,size_t size){
-    nvs_handle_t h; esp_err_t e=nvs_open("betlem",NVS_READWRITE,&h); if(e!=ESP_OK)return e;
+    nvs_handle_t h; esp_err_t e=nvs_open("relay",NVS_READWRITE,&h); if(e!=ESP_OK)return e;
     e=nvs_set_blob(h,key,data,size); if(e==ESP_OK)e=nvs_commit(h); nvs_close(h);return e;
 }
 static void load_storage(){
-    config=default_config(); nvs_handle_t h;
-    if(nvs_open("betlem",NVS_READONLY,&h)!=ESP_OK)return;
-    Config c{};size_t n=sizeof(c);
-    if(nvs_get_blob(h,"config",&c,&n)==ESP_OK&&n==sizeof(c)&&valid_config(c))config=c;
-    // Banking IDs now live in the settings identity namespace.
-    nvs_close(h);
+    config=RelayConfig{};nvs_handle_t h;
+    if(nvs_open("relay",NVS_READONLY,&h)==ESP_OK){
+        RelayConfig c{};size_t n=sizeof(c);
+        if(nvs_get_blob(h,"config",&c,&n)==ESP_OK&&n==sizeof(c)&&valid_relay_config(c))config=c;
+        nvs_close(h);
+    }
+    engine.configure(config,now_ms());
 }
 static void init_outputs(){
 #ifdef CONFIG_BETLEM_DRIVE_OUTPUTS
-    ledc_timer_config_t timer{};timer.speed_mode=LEDC_LOW_SPEED_MODE;timer.duty_resolution=LEDC_TIMER_8_BIT;
-    timer.timer_num=LEDC_TIMER_0;timer.freq_hz=CONFIG_BETLEM_PWM_HZ;timer.clk_cfg=LEDC_AUTO_CLK;
-    ESP_ERROR_CHECK(ledc_timer_config(&timer));
-    for(int i=0;i<MOTOR_COUNT;i++){
-        gpio_set_level(gpio_num_t(MOTOR_PINS[i].in1),0);gpio_set_level(gpio_num_t(MOTOR_PINS[i].in2),0);
-        ESP_ERROR_CHECK(gpio_set_direction(gpio_num_t(MOTOR_PINS[i].in1),GPIO_MODE_OUTPUT));
-        ESP_ERROR_CHECK(gpio_set_direction(gpio_num_t(MOTOR_PINS[i].in2),GPIO_MODE_OUTPUT));
-        ledc_channel_config_t ch{};ch.gpio_num=MOTOR_PINS[i].pwm;ch.speed_mode=LEDC_LOW_SPEED_MODE;
-        ch.channel=ledc_channel_t(i);ch.timer_sel=LEDC_TIMER_0;ch.duty=0;
-        ESP_ERROR_CHECK(ledc_channel_config(&ch));
+    // Load the inactive level before enabling the output drivers.
+    for(int pin:{MEGA_RELAY_PIN,RESERVED_RELAY_PIN}){
+        ESP_ERROR_CHECK(gpio_set_level(gpio_num_t(pin),RELAY_INACTIVE_LEVEL));
+        ESP_ERROR_CHECK(gpio_set_direction(gpio_num_t(pin),GPIO_MODE_OUTPUT));
     }
 #else
-    ESP_LOGW(TAG,"DRY RUN: GPIO motor outputs disabled");
+    ESP_LOGW(TAG,"DRY RUN: relay GPIO outputs disabled");
 #endif
 }
 static void apply_outputs(){
 #ifdef CONFIG_BETLEM_DRIVE_OUTPUTS
-    static int old_dir[8]={},old_duty[8]={};
-    for(int i=0;i<MOTOR_COUNT;i++){
-        const auto &s=engine.motors[i];
-        if(s.direction==old_dir[i]&&s.duty==old_duty[i])continue;
-        // Disable bridge first; avoid changing direction under power.
-        ESP_ERROR_CHECK(ledc_stop(LEDC_LOW_SPEED_MODE,ledc_channel_t(i),0));
-        gpio_set_level(gpio_num_t(MOTOR_PINS[i].in1),0);gpio_set_level(gpio_num_t(MOTOR_PINS[i].in2),0);
-        if(s.direction!=old_dir[i])esp_rom_delay_us(1000);
-        gpio_set_level(gpio_num_t(MOTOR_PINS[i].in1),s.direction==1);
-        gpio_set_level(gpio_num_t(MOTOR_PINS[i].in2),s.direction==2);
-        if(s.duty>0){
-            ESP_ERROR_CHECK(ledc_set_duty(LEDC_LOW_SPEED_MODE,ledc_channel_t(i),s.duty));
-            ESP_ERROR_CHECK(ledc_update_duty(LEDC_LOW_SPEED_MODE,ledc_channel_t(i)));
-        }
-        old_dir[i]=s.direction;old_duty[i]=s.duty;
-    }
+    ESP_ERROR_CHECK(gpio_set_level(gpio_num_t(MEGA_RELAY_PIN),engine.relay_on?RELAY_ACTIVE_LEVEL:RELAY_INACTIVE_LEVEL));
+    ESP_ERROR_CHECK(gpio_set_level(gpio_num_t(RESERVED_RELAY_PIN),RELAY_INACTIVE_LEVEL));
 #endif
 }
-static void motor_task(void*){
+static void relay_task(void*){
     TickType_t last=xTaskGetTickCount();
     while(true){ {Guard g;engine.tick(config,now_ms());apply_outputs();} vTaskDelayUntil(&last,pdMS_TO_TICKS(20)); }
 }
 static cJSON *config_json(){
-    cJSON *root=cJSON_CreateObject(),*motors=cJSON_AddArrayToObject(root,"motors");
-    cJSON_AddNumberToObject(root,"version",1);
-    Guard g;
-    for(int i=0;i<8;i++){
-        const auto &m=config.motors[i];cJSON *j=cJSON_CreateObject();cJSON_AddItemToArray(motors,j);
-        cJSON_AddNumberToObject(j,"id",i);cJSON_AddStringToObject(j,"name",m.name);
-        cJSON_AddBoolToObject(j,"enabled",m.enabled);cJSON_AddBoolToObject(j,"needs_configuration",m.needs_configuration);
-        cJSON *ph=cJSON_AddArrayToObject(j,"phases");
-        for(const auto &p:m.phases){ cJSON *x=cJSON_CreateObject();cJSON_AddItemToArray(ph,x);
-            cJSON_AddNumberToObject(x,"pause_s",p.pause_s);cJSON_AddNumberToObject(x,"speed",p.speed);
-            cJSON_AddNumberToObject(x,"direction",p.direction);cJSON_AddNumberToObject(x,"duration_s",p.duration_s); }
-    }return root;
+    cJSON *root=cJSON_CreateObject();Guard g;
+    cJSON_AddNumberToObject(root,"version",config.version);
+    cJSON_AddBoolToObject(root,"demo_enabled",config.demo_enabled);
+    cJSON_AddNumberToObject(root,"demo_interval_s",config.demo_interval_s);
+    cJSON_AddNumberToObject(root,"demo_duration_s",config.demo_duration_s);
+    cJSON_AddNumberToObject(root,"manual_duration_s",config.manual_duration_s);
+    cJSON_AddNumberToObject(root,"donation_duration_s",config.donation_duration_s);
+    cJSON_AddNumberToObject(root,"max_run_s",config.max_run_s);
+    return root;
 }
 static esp_err_t json_reply(httpd_req_t *r,cJSON *json){
     char *s=cJSON_PrintUnformatted(json);cJSON_Delete(json);
@@ -122,30 +98,25 @@ static bool integer(cJSON *obj,const char *key,int min,int max,int &out){
     if(!cJSON_IsNumber(v)||!std::isfinite(v->valuedouble)||std::floor(v->valuedouble)!=v->valuedouble||v->valuedouble<min||v->valuedouble>max)return false;
     out=int(v->valuedouble);return true;
 }
-static bool parse_config(cJSON *root,Config &c){
+static bool parse_config(cJSON *root,RelayConfig &c){
     int version=0;if(!integer(root,"version",1,1,version))return false;c.version=version;
-    cJSON *all=cJSON_GetObjectItemCaseSensitive(root,"motors");if(!cJSON_IsArray(all)||cJSON_GetArraySize(all)!=8)return false;
-    for(int i=0;i<8;i++){
-        cJSON *j=cJSON_GetArrayItem(all,i);auto &m=c.motors[i];int id=0;
-        cJSON *name=cJSON_GetObjectItemCaseSensitive(j,"name"),*en=cJSON_GetObjectItemCaseSensitive(j,"enabled"),*needs=cJSON_GetObjectItemCaseSensitive(j,"needs_configuration");
-        if(!integer(j,"id",i,i,id)||!cJSON_IsString(name)||std::strlen(name->valuestring)>=sizeof(m.name)||!cJSON_IsBool(en)||!cJSON_IsBool(needs))return false;
-        std::snprintf(m.name,sizeof(m.name),"%s",name->valuestring);m.enabled=cJSON_IsTrue(en);m.needs_configuration=cJSON_IsTrue(needs);
-        cJSON *ph=cJSON_GetObjectItemCaseSensitive(j,"phases");if(!cJSON_IsArray(ph)||cJSON_GetArraySize(ph)!=2)return false;
-        for(int p=0;p<2;p++){auto &v=m.phases[p];cJSON *x=cJSON_GetArrayItem(ph,p);
-            if(!integer(x,"pause_s",0,99,v.pause_s)||!integer(x,"speed",0,99,v.speed)||!integer(x,"direction",0,2,v.direction)||!integer(x,"duration_s",0,99,v.duration_s))return false;}
-    }return valid_config(c);
+    auto *enabled=cJSON_GetObjectItemCaseSensitive(root,"demo_enabled");if(!cJSON_IsBool(enabled))return false;
+    c.demo_enabled=cJSON_IsTrue(enabled);
+    return integer(root,"demo_interval_s",1,86400,c.demo_interval_s)&&
+        integer(root,"max_run_s",1,3600,c.max_run_s)&&
+        integer(root,"demo_duration_s",1,c.max_run_s,c.demo_duration_s)&&
+        integer(root,"manual_duration_s",1,c.max_run_s,c.manual_duration_s)&&
+        integer(root,"donation_duration_s",1,c.max_run_s,c.donation_duration_s)&&valid_relay_config(c);
 }
 static esp_err_t get_config(httpd_req_t *r){if(!device_authorized(r))return ESP_OK;return json_reply(r,config_json());}
 static esp_err_t put_config(httpd_req_t *r){
     if(!device_authorized(r,true))return ESP_OK;
-    cJSON *j=read_json(r);Config next{};bool valid=j&&parse_config(j,next);cJSON_Delete(j);
+    cJSON *j=read_json(r);RelayConfig next{};bool valid=j&&parse_config(j,next);cJSON_Delete(j);
     if(!valid)return httpd_resp_send_err(r,HTTPD_400_BAD_REQUEST,"invalid configuration");
-    // NVS commit holds the state lock only while motors are already idle, so bank
-    // cannot start a donation with the old configuration during this update.
     {Guard g;
-        if(engine.running)return httpd_resp_send_err(r,HTTPD_400_BAD_REQUEST,"stop motors before saving");
+        if(engine.relay_on)return httpd_resp_send_err(r,HTTPD_400_BAD_REQUEST,"stop relay before saving");
         if(save_blob("config",&next,sizeof(next))!=ESP_OK)return httpd_resp_send_err(r,HTTPD_500_INTERNAL_SERVER_ERROR,"NVS commit failed");
-        config=next;engine.stop();apply_outputs();
+        config=next;engine.configure(config,now_ms());
     }
     return json_reply(r,config_json());
 }
@@ -153,48 +124,46 @@ static esp_err_t get_status(httpd_req_t *r){
     if(!device_authorized(r,false))return ESP_OK;
     cJSON *j=cJSON_CreateObject();
     {Guard g;
-    cJSON_AddBoolToObject(j,"running",engine.running);cJSON_AddBoolToObject(j,"emergency_stop",emergency_stop);
+    cJSON_AddBoolToObject(j,"running",engine.relay_on);cJSON_AddBoolToObject(j,"automation_paused",engine.automation_paused);
+    cJSON_AddStringToObject(j,"source",run_source_name(engine.source));
+    cJSON_AddNumberToObject(j,"relay_pin",MEGA_RELAY_PIN);
+    cJSON_AddNumberToObject(j,"relay_active_level",RELAY_ACTIVE_LEVEL);
+    cJSON_AddBoolToObject(j,"reserved_relay_on",false);
+    cJSON_AddNumberToObject(j,"next_demo_s",config.demo_enabled&&!engine.automation_paused?std::max<int64_t>(0,(engine.next_demo_ms-now_ms()+999)/1000):-1);
 #ifdef CONFIG_BETLEM_DRIVE_OUTPUTS
     cJSON_AddBoolToObject(j,"dry_run",false);
 #else
     cJSON_AddBoolToObject(j,"dry_run",true);
 #endif
-    cJSON_AddNumberToObject(j,"remaining_s",engine.running?std::max<int64_t>(0,(engine.stop_ms-now_ms()+999)/1000):0);
+    cJSON_AddNumberToObject(j,"remaining_s",engine.relay_on?std::max<int64_t>(0,(engine.until_ms-now_ms()+999)/1000):0);
     cJSON_AddStringToObject(j,"bank_state",poll_state);cJSON_AddNumberToObject(j,"bank_http_status",poll_http_status);
     cJSON_AddNumberToObject(j,"last_poll_age_s",last_poll_ms?(now_ms()-last_poll_ms)/1000:-1);
     char id[24];std::snprintf(id,sizeof(id),"%llu",(unsigned long long)last_id);
     cJSON_AddStringToObject(j,"last_transaction_id",id);cJSON_AddStringToObject(j,"donor",donor);cJSON_AddStringToObject(j,"message",message);
-    cJSON *motors=cJSON_AddArrayToObject(j,"motors");
-    for(int i=0;i<8;i++){ const auto &s=engine.motors[i];cJSON *m=cJSON_CreateObject();cJSON_AddItemToArray(motors,m);
-        cJSON_AddNumberToObject(m,"id",i);cJSON_AddNumberToObject(m,"stage",s.stage);cJSON_AddNumberToObject(m,"remaining_s",s.remaining_s);
-        cJSON_AddNumberToObject(m,"direction",s.direction);cJSON_AddNumberToObject(m,"duty",s.duty); }
     }
     return json_reply(r,j);
 }
 static esp_err_t run(httpd_req_t *r){
     if(!device_authorized(r,true))return ESP_OK;
-    cJSON *j=read_json(r);int seconds=0,motor_id=-1;bool ok=j&&integer(j,"duration_s",1,900,seconds);
-    if(j&&cJSON_HasObjectItem(j,"motor_id"))ok=ok&&integer(j,"motor_id",0,7,motor_id);
-    cJSON_Delete(j);
-    if(!ok)return httpd_resp_send_err(r,HTTPD_400_BAD_REQUEST,"duration_s must be 1..900");
-    bool rejected=false;
-    {Guard g;
-        rejected=motor_id>=0&&(!config.motors[motor_id].enabled||config.motors[motor_id].needs_configuration||
-            config.motors[motor_id].phases[0].direction==0||config.motors[motor_id].phases[0].duration_s==0||seconds>5);
-        if(!rejected){
-            emergency_stop=false;
-            if(motor_id>=0)engine.start_test(config,motor_id,seconds,now_ms());
-            else engine.start(config,seconds,now_ms());
-            apply_outputs();
-        }
+    cJSON *j=read_json(r);bool ok=false;
+    {Guard g;int seconds=config.manual_duration_s;
+        ok=cJSON_IsObject(j)&&!cJSON_HasObjectItem(j,"motor_id")&&
+            (!cJSON_HasObjectItem(j,"duration_s")||integer(j,"duration_s",1,config.max_run_s,seconds));
+        if(ok){ok=engine.manual_start(config,seconds,now_ms());apply_outputs();}
     }
-    if(rejected)return httpd_resp_send_err(r,HTTPD_400_BAD_REQUEST,"test requires enabled motor, active first phase and duration <=5s");
-    httpd_resp_set_type(r,"application/json");
-    return httpd_resp_sendstr(r,"{\"ok\":true}");
+    cJSON_Delete(j);
+    if(!ok)return httpd_resp_send_err(r,HTTPD_400_BAD_REQUEST,"invalid duration_s");
+    httpd_resp_set_type(r,"application/json");return httpd_resp_sendstr(r,"{\"ok\":true}");
 }
 static esp_err_t stop(httpd_req_t *r){
     if(!device_authorized(r,true))return ESP_OK;
-    {Guard g;emergency_stop=true;engine.stop();apply_outputs();}return httpd_resp_sendstr(r,"{\"ok\":true}");
+    {Guard g;engine.stop();apply_outputs();}
+    httpd_resp_set_type(r,"application/json");return httpd_resp_sendstr(r,"{\"ok\":true}");
+}
+static esp_err_t resume(httpd_req_t *r){
+    if(!device_authorized(r,true))return ESP_OK;
+    {Guard g;engine.resume(config,now_ms());}
+    httpd_resp_set_type(r,"application/json");return httpd_resp_sendstr(r,"{\"ok\":true}");
 }
 extern const unsigned char index_start[] asm("_binary_index_html_start");
 extern const unsigned char index_end[] asm("_binary_index_html_end");
@@ -206,7 +175,7 @@ static void start_web(){
     ESP_ERROR_CHECK(httpd_start(&server,&opts));
     const httpd_uri_t routes[]={
         {"/",HTTP_GET,index_page,nullptr},{"/api/config",HTTP_GET,get_config,nullptr},{"/api/config",HTTP_PUT,put_config,nullptr},
-        {"/api/status",HTTP_GET,get_status,nullptr},{"/api/run",HTTP_POST,run,nullptr},{"/api/stop",HTTP_POST,stop,nullptr}};
+        {"/api/status",HTTP_GET,get_status,nullptr},{"/api/run",HTTP_POST,run,nullptr},{"/api/stop",HTTP_POST,stop,nullptr},{"/api/resume",HTTP_POST,resume,nullptr}};
     for(const auto &route:routes)ESP_ERROR_CHECK(httpd_register_uri_handler(server,&route));
     device_settings_register_routes(server);
     ESP_LOGI(TAG,"Web server ready");
@@ -266,7 +235,7 @@ static void bank_task(void*){
                     bool applied=device_bank_apply_if_current(settings.bank_epoch,[&](){Guard g;last_id=d.id;
                         if(d.amount>0){
                             std::snprintf(donor,sizeof(donor),"%s",d.donor.c_str());std::snprintf(message,sizeof(message),"%s",d.message.c_str());
-                            if(!emergency_stop){int64_t now=now_ms();if(engine.running&&engine.selected_motor<0)engine.stop_ms=std::min(now+900000,engine.stop_ms+120000);else engine.start(config,120,now);}
+                            engine.donation(config,now_ms());apply_outputs();
                         }
                     });
                     if(!applied){saved=false;break;}
@@ -283,6 +252,6 @@ extern "C" void app_main(){
     ESP_ERROR_CHECK(nvs_flash_init());lock=xSemaphoreCreateMutex();
     if(!lock)ESP_ERROR_CHECK(ESP_ERR_NO_MEM);
     load_storage();init_outputs();device_settings_init();start_web();
-    if(xTaskCreatePinnedToCore(motor_task,"motors",4096,nullptr,8,nullptr,1)!=pdPASS)ESP_ERROR_CHECK(ESP_ERR_NO_MEM);
+    if(xTaskCreatePinnedToCore(relay_task,"relay",4096,nullptr,8,nullptr,1)!=pdPASS)ESP_ERROR_CHECK(ESP_ERR_NO_MEM);
     if(xTaskCreatePinnedToCore(bank_task,"bank",8192,nullptr,4,nullptr,0)!=pdPASS)ESP_ERROR_CHECK(ESP_ERR_NO_MEM);
 }
