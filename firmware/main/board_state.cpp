@@ -1,0 +1,16 @@
+#include "board_state.h"
+bool BootHold::update(bool down,int64_t now) {
+    if(!down){pressed=false;fired=false;return false;}
+    if(!pressed){pressed=true;since=now;}
+    if(!fired && now-since>=3000){fired=true;return true;}
+    return false;
+}
+LedColor led_color(const BoardState &s,int64_t now) {
+    const bool blink=(now%1000)<400;
+    if(s.button_down)return {16,16,16};
+    if(s.relay_on)return {24,0,24};
+    if(s.service_mode || (!s.connected&&s.ap_active&&!s.wifi_configured))return blink?LedColor{24,12,0}:LedColor{};
+    if(s.connected)return {0,16,0};
+    if(s.wifi_configured)return blink?LedColor{0,0,24}:LedColor{};
+    return blink?LedColor{24,12,0}:LedColor{};
+}

@@ -19,3 +19,7 @@ if [ "$(uname)" = Darwin ]; then
     "$test_build/kdf"
     printf 'password_kdf: PBKDF2 known vectors passed\n'
 fi
+
+c++ -std=c++17 -Wall -Wextra -Werror -fsanitize=address,undefined -I main main/board_state.cpp tests/board_state_test.cpp -o "$test_build/board"
+"$test_build/board"
+printf 'board_state: BOOT hold and RGB states passed\n'

@@ -1,3 +1,22 @@
-idf_component_register(SRCS "app_main.cpp" "relay_core.cpp" "bank_protocol.cpp" "device_settings.cpp" "settings_core.cpp" "password_kdf.cpp"
-  INCLUDE_DIRS "." REQUIRES esp_http_server esp_http_client esp_wifi esp_netif esp_event nvs_flash esp_driver_gpio esp_timer json mbedtls
+idf_component_register(SRCS "app_main.cpp" "board_state.cpp" "board_io.cpp" "relay_core.cpp" "bank_protocol.cpp" "device_settings.cpp" "settings_core.cpp" "password_kdf.cpp"
+  INCLUDE_DIRS "." REQUIRES esp_http_server esp_http_client esp_wifi esp_netif esp_event nvs_flash esp_driver_gpio esp_driver_rmt esp_timer json mbedtls
   EMBED_TXTFILES "web/index.html")
+
+# Secrets go through a private generated header, never compile definitions or sdkconfig.
+set(provisioning_dir "${CMAKE_CURRENT_BINARY_DIR}/private")
+file(MAKE_DIRECTORY "${provisioning_dir}")
+if(CONFIG_BETLEM_SIMULATION_BOOTSTRAP_PASSWORD)
+  # Public simulation builds never read or embed the real local .env.
+  file(WRITE "${provisioning_dir}/provisioning_secret.h"
+    "#pragma once\n#define BETLEM_SETUP_PASSWORD CONFIG_BETLEM_SIMULATION_BOOTSTRAP_PASSWORD\n")
+else()
+  set(provisioning_env "${CMAKE_CURRENT_LIST_DIR}/../../.env")
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${provisioning_env}")
+  execute_process(COMMAND "${PYTHON}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/provisioning_header.py"
+    --env "${provisioning_env}" --output "${provisioning_dir}/provisioning_secret.h"
+    RESULT_VARIABLE provisioning_result)
+  if(NOT provisioning_result EQUAL 0)
+    message(FATAL_ERROR "Set BETLEM_SETUP_PASSWORD in local ignored .env before building hardware firmware")
+  endif()
+endif()
+target_include_directories(${COMPONENT_LIB} PRIVATE "${provisioning_dir}")

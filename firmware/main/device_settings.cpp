@@ -1,6 +1,7 @@
 #include "device_settings.h"
 #include "settings_core.h"
 #include "password_kdf.h"
+#include "provisioning_secret.h"
 #include <algorithm>
 #include <array>
 #include <cstdio>
@@ -41,7 +42,7 @@ int64_t session_expiry=0,login_window=0;
 int login_attempts=0;
 bool connected=false,ap_active=false;
 char ip_address[24]="";
-int64_t disconnected_since=0,connected_since=0;
+int64_t disconnected_since=0,connected_since=0,service_ap_until_ms=0;
 static int64_t milliseconds(){return esp_timer_get_time()/1000;}
 std::string hex(const unsigned char *bytes,size_t n){static const char d[]="0123456789abcdef";std::string result(n*2,'0');for(size_t i=0;i<n;i++){result[i*2]=d[bytes[i]>>4];result[i*2+1]=d[bytes[i]&15];}return result;}
 std::string random_text(size_t n){std::array<unsigned char,32>b{};esp_fill_random(b.data(),n);return hex(b.data(),n);}
@@ -78,6 +79,34 @@ esp_err_t persist(const Stored &next){
     e=nvs_set_blob(h,"protected",&envelope,sizeof(envelope));if(e==ESP_OK)e=nvs_commit(h);nvs_close(h);return e;
 }
 bool bounded_strings(const Stored &s){return std::memchr(s.ssid,0,sizeof(s.ssid))&&std::memchr(s.wifi_password,0,sizeof(s.wifi_password))&&std::memchr(s.ap_password,0,sizeof(s.ap_password))&&std::memchr(s.mock_url,0,sizeof(s.mock_url))&&std::memchr(s.token,0,sizeof(s.token));}
+std::array<unsigned char,32> provisioning_stamp(){
+    const std::string password=BETLEM_SETUP_PASSWORD;
+    std::array<unsigned char,32> stamp{};size_t size=0;
+    ESP_ERROR_CHECK(psa_hash_compute(PSA_ALG_SHA_256,reinterpret_cast<const unsigned char*>(password.data()),password.size(),stamp.data(),stamp.size(),&size)==PSA_SUCCESS&&size==stamp.size()?ESP_OK:ESP_FAIL);
+    return stamp;
+}
+void record_provisioning_stamp(){
+    const auto stamp=provisioning_stamp();nvs_handle_t h;
+    ESP_ERROR_CHECK(nvs_open("settings",NVS_READWRITE,&h));
+    ESP_ERROR_CHECK(nvs_set_blob(h,"setup_stamp",stamp.data(),stamp.size()));
+    ESP_ERROR_CHECK(nvs_commit(h));nvs_close(h);
+}
+void apply_changed_provisioning(){
+    const auto expected=provisioning_stamp();std::array<unsigned char,32> previous{};
+    nvs_handle_t h;ESP_ERROR_CHECK(nvs_open("settings",NVS_READONLY,&h));
+    size_t size=previous.size();esp_err_t err=nvs_get_blob(h,"setup_stamp",previous.data(),&size);nvs_close(h);
+    if(err==ESP_OK&&size==expected.size()&&previous==expected)return;
+    ESP_ERROR_CHECK(err==ESP_OK||err==ESP_ERR_NVS_NOT_FOUND?ESP_OK:err);
+    // Explicitly rebuilding with a different local setup password changes only
+    // AP/admin credentials. Preserve Wi-Fi, bank token, checkpoints and relay config.
+    const std::string password=BETLEM_SETUP_PASSWORD;
+    ESP_ERROR_CHECK(valid_admin_password(password)&&password.size()<=63?ESP_OK:ESP_ERR_INVALID_ARG);
+    Stored next=stored;esp_fill_random(next.salt,sizeof(next.salt));
+    ESP_ERROR_CHECK(password_hash(password,next.salt,next.password_iterations,next.password_hash)?ESP_OK:ESP_FAIL);
+    std::snprintf(next.ap_password,sizeof(next.ap_password),"%s",password.c_str());
+    ESP_ERROR_CHECK(persist(next));stored=next;record_provisioning_stamp();
+    ESP_LOGI("settings","Local setup credentials applied; other settings preserved");
+}
 void load(){
     ESP_ERROR_CHECK(psa_crypto_init()==PSA_SUCCESS?ESP_OK:ESP_FAIL);
     nvs_handle_t h;ESP_ERROR_CHECK(nvs_open("settings",NVS_READWRITE,&h));
@@ -88,14 +117,13 @@ void load(){
         ESP_ERROR_CHECK(size==sizeof(envelope)&&key_size==sizeof(storage_key)&&envelope.version==VERSION?ESP_OK:ESP_FAIL);
         Envelope unused{};ESP_ERROR_CHECK(aead(false,envelope,unused,stored)?ESP_OK:ESP_FAIL);
         ESP_ERROR_CHECK(stored.version==VERSION&&stored.password_iterations>=1000&&stored.password_iterations<=60000&&bounded_strings(stored)?ESP_OK:ESP_FAIL);
-        nvs_close(h);return;
+        nvs_close(h);apply_changed_provisioning();return;
     }
     if(key_error==ESP_ERR_NVS_NOT_FOUND){esp_fill_random(storage_key,sizeof(storage_key));ESP_ERROR_CHECK(nvs_set_blob(h,"master_key",storage_key,sizeof(storage_key)));ESP_ERROR_CHECK(nvs_commit(h));}
     else {ESP_ERROR_CHECK(key_error);ESP_ERROR_CHECK(key_size==sizeof(storage_key)?ESP_OK:ESP_FAIL);}
     nvs_close(h);stored.version=VERSION;stored.revision=1;stored.bank_epoch=1;stored.password_iterations=std::strlen(CONFIG_BETLEM_SIMULATION_BOOTSTRAP_PASSWORD)?SIMULATION_ITERATIONS:HARDWARE_ITERATIONS;
-    std::string bootstrap=CONFIG_BETLEM_SIMULATION_BOOTSTRAP_PASSWORD;
-    if(bootstrap.empty())bootstrap=random_text(8);
-    else ESP_LOGW("settings","PUBLIC SIMULATION bootstrap credentials enabled; do not deploy this build");
+    std::string bootstrap=BETLEM_SETUP_PASSWORD;
+    if(std::strlen(CONFIG_BETLEM_SIMULATION_BOOTSTRAP_PASSWORD))ESP_LOGW("settings","PUBLIC SIMULATION bootstrap credentials enabled; do not deploy this build");
     ESP_ERROR_CHECK(valid_admin_password(bootstrap)&&bootstrap.size()<=63?ESP_OK:ESP_ERR_INVALID_ARG);
     std::snprintf(stored.ap_password,sizeof(stored.ap_password),"%s",bootstrap.c_str());
     esp_fill_random(stored.salt,sizeof(stored.salt));ESP_ERROR_CHECK(password_hash(bootstrap,stored.salt,stored.password_iterations,stored.password_hash)?ESP_OK:ESP_FAIL);
@@ -105,9 +133,8 @@ void load(){
     std::snprintf(stored.mock_url,sizeof(stored.mock_url),"%s",CONFIG_BETLEM_MOCK_URL);
     stored.mode=stored.mock_url[0]?int(BankMode::Mock):int(BankMode::Disabled);
     ESP_ERROR_CHECK(persist(stored));
-    // Physical provisioning requires possession of the device's serial console.
-    // Printed once, never again on normal restart; simulator uses a documented public test value.
-    std::printf("FIRST SETUP: Betlem-AP and web admin password: %s\n",bootstrap.c_str());
+    record_provisioning_stamp();
+    ESP_LOGI("settings","Setup credentials initialized from firmware; password is never logged");
 }
 std::array<unsigned char,32> identity(const Stored &s){
     std::string material=std::to_string(s.mode)+":"+(s.mode==int(BankMode::Mock)?std::string(s.mock_url):std::string(s.token));
@@ -205,12 +232,17 @@ void wifi_manager(void*){
             retry=milliseconds()+5000;
             previous_ssid=s.wifi_ssid;previous_password=s.wifi_password;previous_ap=s.ap_password;initialized=true;
         }
-        bool is_connected,is_ap;int64_t since_up,since_down;{SettingsGuard g;is_connected=connected;is_ap=ap_active;since_up=connected_since;since_down=disconnected_since;}
+        bool is_connected,is_ap,service_mode;int64_t since_up,since_down;{SettingsGuard g;is_connected=connected;is_ap=ap_active;since_up=connected_since;since_down=disconnected_since;service_mode=milliseconds()<service_ap_until_ms;}
         const int64_t now=milliseconds();
+        if(service_mode&&!is_ap){
+            ESP_ERROR_CHECK(esp_wifi_set_mode(s.wifi_ssid.empty()?WIFI_MODE_AP:WIFI_MODE_APSTA));
+            {SettingsGuard g;ap_active=true;}is_ap=true;
+            ESP_LOGI("wifi","BOOT: service AP enabled for 10 minutes at http://192.168.4.1");
+        }
         if(!s.wifi_ssid.empty()){
             if(!is_connected&&now>=retry){esp_wifi_connect();retry=now+5000;}
             if(!is_connected&&!is_ap&&since_down&&now-since_down>=25000){ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_APSTA));{SettingsGuard g;ap_active=true;}ESP_LOGI("wifi","Wi-Fi unavailable; fallback AP enabled");}
-            if(is_connected&&is_ap&&since_up&&now-since_up>=30000){ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));{SettingsGuard g;ap_active=false;}ESP_LOGI("wifi","Wi-Fi stable; service AP disabled");}
+            if(is_connected&&is_ap&&!service_mode&&since_up&&now-since_up>=30000){ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));{SettingsGuard g;ap_active=false;}ESP_LOGI("wifi","Wi-Fi stable; service AP disabled");}
         }
         vTaskDelay(pdMS_TO_TICKS(1000));
     }
@@ -237,4 +269,13 @@ bool device_wifi_connected(){SettingsGuard g;return connected;}
 void device_settings_register_routes(httpd_handle_t server){
     const httpd_uri_t routes[]={{"/api/auth",HTTP_GET,auth_status,nullptr},{"/api/login",HTTP_POST,login,nullptr},{"/api/logout",HTTP_POST,logout,nullptr},{"/api/settings",HTTP_GET,get_settings,nullptr},{"/api/settings",HTTP_PUT,put_settings,nullptr}};
     for(const auto &route:routes)ESP_ERROR_CHECK(httpd_register_uri_handler(server,&route));
+}
+
+DeviceNetworkStatus device_network_status(){
+    SettingsGuard g;
+    return {connected,ap_active,stored.ssid[0]!=0,milliseconds()<service_ap_until_ms};
+}
+void device_request_service_ap(){
+    SettingsGuard g;service_ap_until_ms=milliseconds()+10*60*1000;
+    ESP_LOGI("wifi","Service AP requested by BOOT; credentials preserved");
 }

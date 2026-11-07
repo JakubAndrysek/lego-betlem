@@ -1,0 +1,7 @@
+# Physical board: real relay GPIOs, no compiled Wi-Fi credentials or test password. Private setup password comes from .env.
+CONFIG_BETLEM_DRIVE_OUTPUTS=y
+CONFIG_BETLEM_WIFI_SSID=""
+CONFIG_BETLEM_WIFI_PASSWORD=""
+CONFIG_BETLEM_SIMULATION_BOOTSTRAP_PASSWORD=""
+CONFIG_BETLEM_MOCK_URL=""
+# CONFIG_SPIRAM is not set

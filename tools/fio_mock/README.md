@@ -26,6 +26,8 @@ to dělá firmware.
 
 ## Pro fyzickou ESP32 na Wi-Fi
 
+[Kompletní postup připojení desky, nastavení mock URL a testu relé](../../docs/08-prvni-spusteni-wifi-a-test-plateb.md).
+
 Deska musí dosáhnout na počítač ve stejné místní síti. Server spusť takto:
 
 ```sh

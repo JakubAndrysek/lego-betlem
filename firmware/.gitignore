@@ -9,3 +9,6 @@
 /*.vcd
 /build-settings/
 /.cache/
+/build-hardware/
+/sdkconfig.hardware
+/sdkconfig.hardware.old

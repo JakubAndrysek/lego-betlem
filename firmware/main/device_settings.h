@@ -23,3 +23,8 @@ void device_settings_register_routes(httpd_handle_t server);
 // Every API with relay or donor data must call this. Mutations require CSRF too.
 bool device_authorized(httpd_req_t *request,bool mutation=false);
 bool device_wifi_connected();
+
+struct DeviceNetworkStatus { bool connected,ap_active,wifi_configured,service_mode; };
+DeviceNetworkStatus device_network_status();
+// Temporarily enable authenticated service AP without erasing credentials.
+void device_request_service_ap();

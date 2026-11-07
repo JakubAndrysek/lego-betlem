@@ -7,3 +7,6 @@
 #endif
 static_assert(RELAY_ACTIVE_LEVEL==0 || RELAY_ACTIVE_LEVEL==1,"RELAY_ACTIVE_LEVEL must be 0 or 1");
 constexpr int RELAY_INACTIVE_LEVEL=1-RELAY_ACTIVE_LEVEL;
+
+#define RGB_LED_PIN 48
+#define BOOT_BUTTON_PIN 0

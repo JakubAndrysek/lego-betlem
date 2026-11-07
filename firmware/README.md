@@ -4,7 +4,13 @@ ESP32-S3 DevKit bez PSRAM, ESP-IDF 6.0.2, C++. Původní Mega zůstává beze zm
 GPIO4 ovládá relé napájení, GPIO5 je rezervní a trvale neaktivní.
 [Zapojení a provozní chování](../docs/07-esp32-rele-pred-mega.md).
 
+Kompletní postup pro skutečnou desku: [první připojení, RGB LED, změna Wi-Fi přes BOOT a mock platby](../docs/08-prvni-spusteni-wifi-a-test-plateb.md).
+
 ## Sestavení
+
+Nejdřív vyplň lokální `.env` podle `.env.example` (12–63 ASCII znaků).
+Hodnota se neukládá do Gitu ani do `sdkconfig`; soukromé build artefakty
+obsahují vestavěné heslo a do Gitu také nepatří.
 
 ```sh
 source /Users/kuba/.espressif/tools/activate_idf_v6.0.2.sh
@@ -38,9 +44,10 @@ zůstávají zachované. Změna časů je povolena jen při vypnutém relé.
 
 ## První spuštění a Wi-Fi
 
-1. Na nové desce se jednou vygeneruje jedinečné heslo pro přihlášení správce
-   i servisní AP. Sériový port jej **pouze při první inicializaci** vypíše
-   v řádku `FIRST SETUP`. Zaznamenej jej; při běžném restartu se nevypisuje.
+1. Před sestavením se nastaví pevné heslo `BETLEM_SETUP_PASSWORD` v lokálním
+   ignorovaném `.env` podle [návodu](../docs/08-prvni-spusteni-wifi-a-test-plateb.md).
+   Toto heslo předáš uživateli s deskou. Při prvním spuštění platí pro správce
+   i servisní AP. Negeneruje se náhodně a nikdy se nevypisuje na sériový port.
 2. Připoj se k `Betlem-AP` tímto heslem a otevři `http://192.168.4.1`.
 3. Přihlas se stejným heslem. V sekci Wi-Fi a banka nastav SSID a heslo místní
    sítě, vlastní heslo správce a případně nové heslo servisního AP.
@@ -50,8 +57,11 @@ zůstávají zachované. Změna časů je povolena jen při vypnutém relé.
 5. Otevřenou Wi-Fi musíš výslovně označit; prázdné pole hesla jinak znamená
    **ponechat uložené heslo**. Totéž platí pro token a heslo AP.
 
-Hesla správce a AP jsou po první změně nezávislá. Zapomenuté heslo nelze
-vyčíst z webu. Zatím není hardwarové tlačítko pro reset pouze správy;
+Hesla správce a AP jsou po první změně nezávislá. Stejný build respektuje
+změny provedené přes web. Změna výchozího hesla v `.env` a nové nahrání
+vědomě nastaví AP i správce na nové heslo a zachová ostatní nastavení. Zapomenuté heslo nelze
+vyčíst z webu. BOOT za běhu při podržení 3 s zapne servisní AP na 10 minut bez smazání hesel.
+Reset zapomenutého hesla správce tlačítkem není implementovaný;
 **nemaž celou NVS bez zálohy nastavení**. Captive portal s DNS přesměrováním
 není implementovaný; adresa AP je výslovně 192.168.4.1.
 

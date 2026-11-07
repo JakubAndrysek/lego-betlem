@@ -1,2 +1,7 @@
 __pycache__/
 *.py[cod]
+/.device-local/
+/build-hardware/
+.env
+.env.*
+!.env.example

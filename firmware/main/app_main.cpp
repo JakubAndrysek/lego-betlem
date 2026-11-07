@@ -1,4 +1,5 @@
 #include "relay_core.h"
+#include "board_io.h"
 #include "board_pins.h"
 #include "bank_protocol.h"
 #include "device_settings.h"
@@ -69,6 +70,20 @@ static void apply_outputs(){
 static void relay_task(void*){
     TickType_t last=xTaskGetTickCount();
     while(true){ {Guard g;engine.tick(config,now_ms());apply_outputs();} vTaskDelayUntil(&last,pdMS_TO_TICKS(20)); }
+}
+static void board_task(void*){
+    BootHold button;
+    while(true){
+        BoardState state;{Guard g;state.relay_on=engine.relay_on;}
+        const auto network=device_network_status();
+        state.connected=network.connected;state.ap_active=network.ap_active;
+        state.wifi_configured=network.wifi_configured;state.service_mode=network.service_mode;
+        state.button_down=board_boot_pressed();
+        const int64_t now=now_ms();
+        if(button.update(state.button_down,now))device_request_service_ap();
+        board_show_status(state,now);
+        vTaskDelay(pdMS_TO_TICKS(100));
+    }
 }
 static cJSON *config_json(){
     cJSON *root=cJSON_CreateObject();Guard g;
@@ -251,7 +266,8 @@ extern "C" void app_main(){
     // Never silently erase NVS on schema/corruption errors.
     ESP_ERROR_CHECK(nvs_flash_init());lock=xSemaphoreCreateMutex();
     if(!lock)ESP_ERROR_CHECK(ESP_ERR_NO_MEM);
-    load_storage();init_outputs();device_settings_init();start_web();
+    load_storage();init_outputs();board_io_init();device_settings_init();start_web();
+    if(xTaskCreate(board_task,"board_status",3072,nullptr,3,nullptr)!=pdPASS)ESP_ERROR_CHECK(ESP_ERR_NO_MEM);
     if(xTaskCreatePinnedToCore(relay_task,"relay",4096,nullptr,8,nullptr,1)!=pdPASS)ESP_ERROR_CHECK(ESP_ERR_NO_MEM);
     if(xTaskCreatePinnedToCore(bank_task,"bank",8192,nullptr,4,nullptr,0)!=pdPASS)ESP_ERROR_CHECK(ESP_ERR_NO_MEM);
 }
