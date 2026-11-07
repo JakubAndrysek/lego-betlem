@@ -49,8 +49,9 @@ zůstávají zachované. Změna časů je povolena jen při vypnutém relé.
    Toto heslo předáš uživateli s deskou. Při prvním spuštění platí pro správce
    i servisní AP. Negeneruje se náhodně a nikdy se nevypisuje na sériový port.
 2. Připoj se k `Betlem-AP` tímto heslem a otevři `http://192.168.4.1`.
-3. Přihlas se stejným heslem. V sekci Wi-Fi a banka nastav SSID a heslo místní
-   sítě, vlastní heslo správce a případně nové heslo servisního AP.
+3. Přihlas se stejným heslem. V bloku Wi-Fi nastav SSID a heslo místní sítě
+   a potvrď Uložit Wi-Fi. Heslo AP je v rozbalovací části tohoto bloku,
+   vlastní heslo správce má samostatný blok a uložení. Fio banka se ukládá zvlášť.
 4. Změna Wi-Fi může přerušit spojení. Novou IP firmware vypíše do monitoru.
    AP po 30 s stabilního připojení zmizí; po 25 s výpadku sítě se vrátí.
    Při startu je AP přechodně dostupné i během připojování uložené sítě.
@@ -133,7 +134,7 @@ cookies sdíleným mezi localhost porty.
 - `GET /api/status`: `running`, `remaining_s`, `automation_paused`,
   `source` (`idle/manual/donation/schedule`), `next_demo_s` (-1 pokud vypnuto),
   `relay_pin`, `relay_active_level`, `reserved_relay_on` (vždy false),
-  `dry_run`, stav banky a poslední dárce. Neobsahuje motorové fáze ani token.
+  `dry_run`, `wifi_connected`, `ap_active`, `ip`, stav banky a poslední dárce. Neobsahuje motorové fáze ani token.
 - `GET /api/settings`: stav Wi-Fi/AP, režim banky, mock URL, příznaky uložených
   hesel/tokenu a `simulation_build`; tajné hodnoty se nevracejí.
 - `PUT /api/settings`: částečné změny Wi-Fi/AP, banky, write-only tokenu a
@@ -154,3 +155,16 @@ OTA, garantovaná fronta odměn a hardwarové nouzové vypnutí nejsou implement
 Lokální `components/json/` obsahuje cJSON 1.7.17 s MIT licencí pro offline build.
 
 Plná předchozí varianta: `archive/full-motor-controller-2026-11-07` (`a61d18a`).
+
+## Regrese webového rozhraní
+
+Oddělené formuláře ověřuje headless test s veřejnou fake API, bez skutečné
+desky, banky a `.env`. Na vývojovém počítači s instalovaným Playwright CLI a Chrome:
+
+```sh
+# Z kořene repozitáře:
+NODE_PATH="$(npm root -g)/@playwright/cli/node_modules" node tools/web_settings_test.cjs
+```
+
+Ověří izolované payloady Wi-Fi/banky/hesla, zachování jiných rozepsaných změn,
+skrytá pole režimů, opakování po chybě, potvrzení hesla a mobilní rozložení.

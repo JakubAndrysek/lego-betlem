@@ -156,6 +156,12 @@ static esp_err_t get_status(httpd_req_t *r){
     char id[24];std::snprintf(id,sizeof(id),"%llu",(unsigned long long)last_id);
     cJSON_AddStringToObject(j,"last_transaction_id",id);cJSON_AddStringToObject(j,"donor",donor);cJSON_AddStringToObject(j,"message",message);
     }
+    // Read network state after releasing the relay lock (settings -> relay is
+    // the bank task's lock order). Polling must never touch editable form data.
+    const auto network=device_network_status();
+    cJSON_AddBoolToObject(j,"wifi_connected",network.connected);
+    cJSON_AddBoolToObject(j,"ap_active",network.ap_active);
+    cJSON_AddStringToObject(j,"ip",network.ip.c_str());
     return json_reply(r,j);
 }
 static esp_err_t run(httpd_req_t *r){

@@ -325,7 +325,7 @@ void device_settings_register_routes(httpd_handle_t server){
 
 DeviceNetworkStatus device_network_status(){
     SettingsGuard g;
-    return {connected,ap_active,stored.ssid[0]!=0,milliseconds()<service_ap_until_ms};
+    return {connected,ap_active,stored.ssid[0]!=0,milliseconds()<service_ap_until_ms,ip_address};
 }
 void device_request_service_ap(){
     SettingsGuard g;service_ap_until_ms=milliseconds()+10*60*1000;

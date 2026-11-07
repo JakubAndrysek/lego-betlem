@@ -16,13 +16,14 @@ Do Mega se nic nenahrává.
 3. Systém může upozornit, že tato Wi-Fi nemá internet. Zůstaň připojený.
    V prohlížeči otevři přesně **http://192.168.4.1** a přihlas se.
    Není implementované automatické přesměrování captive portálu.
-4. V sekci **Wi-Fi a banka** zadej název místní **2,4GHz Wi-Fi**, heslo a ulož.
+4. V bloku **Wi-Fi** zadej název místní **2,4GHz Wi-Fi**, heslo a ulož.
    ESP32-S3 se nepřipojuje do sítě dostupné pouze v pásmu 5 GHz.
-   Vlastní heslo správce a servisního AP můžeš změnit samostatně.
+   Potvrď tlačítkem **Uložit Wi-Fi**. Heslo AP je v rozbalovací části tohoto
+   bloku; heslo správce se mění samostatně v bloku **Heslo správce**.
 5. Po připojení svítí LED zeleně. Vrať mobil/počítač do místní Wi-Fi.
    IP desky najdeš v DHCP seznamu routeru nebo na sériovém portu v řádku
-   `Web: http://...`. Na této IP je tentýž web. Pokud jsi ještě na AP, sekce
-   Wi-Fi a banka ukazuje IP připojené desky. AP se po 30 s stabilního připojení
+   `Web: http://...`. Na této IP je tentýž web. Pokud jsi ještě na AP, blok
+   Wi-Fi ukazuje IP připojené desky. AP se po 30 s stabilního připojení
    vypíná, pokud nebylo dočasně vynucené tlačítkem BOOT.
 
 Při chybném hesle nebo nedostupné síti zůstane/znovu vznikne Betlem-AP.
@@ -61,6 +62,21 @@ povolen. Skutečné sepnutí kontaktu závisí také na správném
   Změna výchozího hesla v `.env` a nové sestavení vědomě nastaví nové heslo
   AP i správce, ostatní síťová/bankovní nastavení zůstanou zachovaná.
 
+## Samostatné ukládání nastavení
+
+Wi-Fi, Fio banka, časy a heslo správce mají vlastní blok a vlastní tlačítko.
+Uložení Wi-Fi neposílá žádné bankovní údaje a naopak. Rozepsané údaje v jiném
+bloku zůstanou zachované. Žlutý text označuje neuložené změny; tlačítko je
+aktivní až po změně. Při chybě ukládání formulář zůstává vyplněný pro opakování.
+
+Režim banky zobrazí pouze potřebná pole: Testování adresu mocku, Skutečný účet
+token a potvrzení produkce. Skrytá rozepsaná pole se při změně režimu neodesílají.
+Prázdné tajné pole ponechá uloženou hodnotu. Nové heslo správce je nutné vyplnit
+dvakrát a uložit samostatně; pak se přihlásíš znovu.
+
+Aktuální připojení a IP v bloku Wi-Fi se obnovují automaticky, aniž by přepisovaly
+rozepsaný formulář. V bloku banky je průběžný stav poslední kontroly.
+
 ## Python mock Fio na skutečné desce
 
 ESP i počítač připoj do stejné místní Wi-Fi; počítač už nemá být jen v Betlem-AP.
@@ -82,14 +98,14 @@ networksetup -listallhardwareports
 ipconfig getifaddr en0
 ```
 
-Na webu ESP v **Wi-Fi a banka** vyber **Testovací Python server**, vlož adresu
+Na webu ESP v bloku **Fio banka** vyber **Testovací Python server**, vlož adresu
 s IP počítače, například:
 
 ```text
 http://192.168.1.42:8081/v1/rest/last/mock-token/transactions.json
 ```
 
-Ulož. `localhost`, `127.0.0.1` a `host.wokwi.internal` zde nepoužívej:
+Potvrď tlačítkem **Uložit banku**. `localhost`, `127.0.0.1` a `host.wokwi.internal` zde nepoužívej:
 první dvě adresy by znamenaly samotné ESP, třetí patří jen do Wokwi.
 Skutečný bankovní token pro mock nepotřebuješ. Produkci nezapínej.
 V přehledu se po nejbližším dotazu zobrazí `ok_mock`, HTTP 200.
