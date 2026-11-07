@@ -78,7 +78,7 @@ NVS ji automaticky nesmaže a nepřijdeš tím potichu o konfiguraci relé.
 - **Klíč je ve stejné fyzické flash. Úplný dump umožní dešifrování.** Toto
   chrání proti zběžnému čtení řetězců, nikoli proti útočníkovi s fyzickým
   přístupem. Sdílený hardcoded klíč by byl ještě slabší a nepoužíváme jej.
-- Heslo správce má náhodnou sůl a PBKDF2-HMAC-SHA256 s 60 000 iteracemi na hardwaru. Výslovně veřejný simulační profil používá 1 000 iterací kvůli rychlosti instrukční simulace; počet je součástí uloženého záznamu. Smyčka pravidelně uvolňuje CPU, aby neblokovala watchdog.
+- Heslo správce má náhodnou sůl a PBKDF2-HMAC-SHA256 s 6 000 iteracemi na hardwaru (záměrně sníženo pro řízené místní prostředí). Výslovně veřejný simulační profil používá 1 000 iterací kvůli rychlosti instrukční simulace; počet je součástí uloženého záznamu. HMAC znovu používá připravené SHA-256 stavy a smyčka uvolňuje CPU podle uplynulého času. Ověření probíhá mimo zámek nastavení, takže neblokuje RGB LED, BOOT ani Wi-Fi události. Dřívější 60 000iterový záznam se převede při startu, pokud stále odpovídá výchozímu heslu; vlastní změněné heslo až po úspěšném přihlášení.
   Přihlášení má limit pěti pokusů za minutu. Jedna relace správce trvá
   maximálně podle 30min cookie; novým přihlášením se stará relace zneplatní.
 - Relační cookie je `HttpOnly`, `SameSite=Strict`; zápisové požadavky navíc

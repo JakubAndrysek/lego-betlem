@@ -23,3 +23,9 @@ fi
 c++ -std=c++17 -Wall -Wextra -Werror -fsanitize=address,undefined -I main main/board_state.cpp tests/board_state_test.cpp -o "$test_build/board"
 "$test_build/board"
 printf 'board_state: BOOT hold and RGB states passed\n'
+
+if [ "$(uname)" = Darwin ]; then
+    c++ -std=c++17 -Wall -Wextra -Werror -Wno-deprecated-declarations -fsanitize=address,undefined -I main main/password_kdf.cpp tests/prepared_hmac_test.cpp -o "$test_build/prepared-hmac"
+    "$test_build/prepared-hmac"
+    printf 'prepared_hmac: RFC 4231 and PBKDF2 compatibility passed\n'
+fi

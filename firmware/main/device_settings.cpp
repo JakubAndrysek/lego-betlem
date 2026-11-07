@@ -20,8 +20,10 @@
 #include "freertos/task.h"
 #include "nvs.h"
 #include "psa/crypto.h"
+#include "prepared_hmac.h"
+#include "mbedtls/platform_util.h"
 namespace {
-constexpr uint32_t VERSION=2,HARDWARE_ITERATIONS=60000,SIMULATION_ITERATIONS=1000;
+constexpr uint32_t VERSION=2,HARDWARE_ITERATIONS=6000,SIMULATION_ITERATIONS=1000;
 constexpr int64_t SESSION_MS=30*60*1000;
 struct Progress { unsigned char identity[32]; uint64_t high_id; bool baselined; };
 struct Stored {
@@ -46,16 +48,30 @@ int64_t disconnected_since=0,connected_since=0,service_ap_until_ms=0;
 static int64_t milliseconds(){return esp_timer_get_time()/1000;}
 std::string hex(const unsigned char *bytes,size_t n){static const char d[]="0123456789abcdef";std::string result(n*2,'0');for(size_t i=0;i<n;i++){result[i*2]=d[bytes[i]>>4];result[i*2+1]=d[bytes[i]&15];}return result;}
 std::string random_text(size_t n){std::array<unsigned char,32>b{};esp_fill_random(b.data(),n);return hex(b.data(),n);}
+class PsaSha256 {
+    psa_hash_operation_t operation=PSA_HASH_OPERATION_INIT;
+public:
+    ~PsaSha256(){psa_hash_abort(&operation);}
+    PsaSha256()=default;
+    PsaSha256(const PsaSha256&)=delete;
+    PsaSha256 &operator=(const PsaSha256&)=delete;
+    bool start(){psa_hash_abort(&operation);return psa_hash_setup(&operation,PSA_ALG_SHA_256)==PSA_SUCCESS;}
+    bool clone(const PsaSha256 &other){psa_hash_abort(&operation);return psa_hash_clone(&other.operation,&operation)==PSA_SUCCESS;}
+    bool update(const unsigned char *p,size_t n){return psa_hash_update(&operation,p,n)==PSA_SUCCESS;}
+    bool finish(unsigned char *out){size_t n=0;return psa_hash_finish(&operation,out,32,&n)==PSA_SUCCESS&&n==32;}
+    static void wipe(unsigned char *p,size_t n){mbedtls_platform_zeroize(p,n);}
+};
 bool password_hash(const std::string &password,const unsigned char *salt,uint32_t iterations,unsigned char *output){
-    psa_key_attributes_t attr=PSA_KEY_ATTRIBUTES_INIT;psa_key_id_t key=0;
-    psa_set_key_usage_flags(&attr,PSA_KEY_USAGE_SIGN_MESSAGE);psa_set_key_algorithm(&attr,PSA_ALG_HMAC(PSA_ALG_SHA_256));psa_set_key_type(&attr,PSA_KEY_TYPE_HMAC);
-    psa_status_t result=psa_import_key(&attr,reinterpret_cast<const unsigned char*>(password.data()),password.size(),&key);
-    bool ok=false;
-    if(result==PSA_SUCCESS){
-        ok=pbkdf2_sha256_32(salt,16,iterations,[&](const unsigned char *input,size_t length,unsigned char *out){size_t n=0;return psa_mac_compute(key,PSA_ALG_HMAC(PSA_ALG_SHA_256),input,length,out,32,&n)==PSA_SUCCESS&&n==32;},[](){vTaskDelay(1);},output);
-        psa_destroy_key(key);
-    }
-    psa_reset_key_attributes(&attr);return ok;
+    PreparedHmac256<PsaSha256> hmac;
+    if(!hmac.init(reinterpret_cast<const unsigned char*>(password.data()),password.size()))return false;
+    int64_t last_yield=esp_timer_get_time();
+    return pbkdf2_sha256_32(salt,16,iterations,
+        [&](const unsigned char *input,size_t length,unsigned char *out){return hmac.compute(input,length,out);},
+        [&](){
+            // A tick is 10 ms. Sleeping every 128 rounds added ~4.7 seconds.
+            // Yield based on elapsed work time, independently of hash speed.
+            if(esp_timer_get_time()-last_yield>=20000){vTaskDelay(1);last_yield=esp_timer_get_time();}
+        },output);
 }
 
 bool aead(bool encrypt,const Envelope &input,Envelope &output,Stored &plain){
@@ -102,10 +118,24 @@ void apply_changed_provisioning(){
     const std::string password=BETLEM_SETUP_PASSWORD;
     ESP_ERROR_CHECK(valid_admin_password(password)&&password.size()<=63?ESP_OK:ESP_ERR_INVALID_ARG);
     Stored next=stored;esp_fill_random(next.salt,sizeof(next.salt));
+    next.password_iterations=std::strlen(CONFIG_BETLEM_SIMULATION_BOOTSTRAP_PASSWORD)?SIMULATION_ITERATIONS:HARDWARE_ITERATIONS;
     ESP_ERROR_CHECK(password_hash(password,next.salt,next.password_iterations,next.password_hash)?ESP_OK:ESP_FAIL);
     std::snprintf(next.ap_password,sizeof(next.ap_password),"%s",password.c_str());
     ESP_ERROR_CHECK(persist(next));stored=next;record_provisioning_stamp();
     ESP_LOGI("settings","Local setup credentials applied; other settings preserved");
+}
+void migrate_known_setup_password_cost(){
+    const uint32_t target=std::strlen(CONFIG_BETLEM_SIMULATION_BOOTSTRAP_PASSWORD)?SIMULATION_ITERATIONS:HARDWARE_ITERATIONS;
+    if(stored.password_iterations==target)return;
+    // The user requested a cheaper KDF. Migrate the known initial password at
+    // boot only if it still matches; never replace a custom web admin password.
+    const std::string password=BETLEM_SETUP_PASSWORD;unsigned char hash[32]{};
+    if(!password_hash(password,stored.salt,stored.password_iterations,hash)||
+       !secure_equal(std::string(reinterpret_cast<char*>(hash),32),std::string(reinterpret_cast<char*>(stored.password_hash),32)))return;
+    Stored next=stored;next.password_iterations=target;esp_fill_random(next.salt,sizeof(next.salt));
+    ESP_ERROR_CHECK(password_hash(password,next.salt,target,next.password_hash)?ESP_OK:ESP_FAIL);
+    ESP_ERROR_CHECK(persist(next));stored=next;
+    ESP_LOGI("auth","Setup password cost migrated to %lu rounds",(unsigned long)target);
 }
 void load(){
     ESP_ERROR_CHECK(psa_crypto_init()==PSA_SUCCESS?ESP_OK:ESP_FAIL);
@@ -117,7 +147,7 @@ void load(){
         ESP_ERROR_CHECK(size==sizeof(envelope)&&key_size==sizeof(storage_key)&&envelope.version==VERSION?ESP_OK:ESP_FAIL);
         Envelope unused{};ESP_ERROR_CHECK(aead(false,envelope,unused,stored)?ESP_OK:ESP_FAIL);
         ESP_ERROR_CHECK(stored.version==VERSION&&stored.password_iterations>=1000&&stored.password_iterations<=60000&&bounded_strings(stored)?ESP_OK:ESP_FAIL);
-        nvs_close(h);apply_changed_provisioning();return;
+        nvs_close(h);apply_changed_provisioning();migrate_known_setup_password_cost();return;
     }
     if(key_error==ESP_ERR_NVS_NOT_FOUND){esp_fill_random(storage_key,sizeof(storage_key));ESP_ERROR_CHECK(nvs_set_blob(h,"master_key",storage_key,sizeof(storage_key)));ESP_ERROR_CHECK(nvs_commit(h));}
     else {ESP_ERROR_CHECK(key_error);ESP_ERROR_CHECK(key_size==sizeof(storage_key)?ESP_OK:ESP_FAIL);}
@@ -165,14 +195,36 @@ esp_err_t login(httpd_req_t *r){
     if(!same_origin(r))return httpd_resp_send_err(r,HTTPD_403_FORBIDDEN,"origin rejected");
     cJSON *j=body(r);std::string pw;bool valid=j&&string_field(j,"password",pw,96)&&!pw.empty();cJSON_Delete(j);
     if(!valid)return httpd_resp_send_err(r,HTTPD_400_BAD_REQUEST,"password required");
-    bool ok=false,limited=false;std::string token,cookie;
+    bool limited=false;std::string token,cookie;
+    std::array<unsigned char,16> salt{};std::array<unsigned char,32> expected{};
+    uint32_t iterations=0;
     {SettingsGuard g;int64_t now=milliseconds();if(now-login_window>=60000){login_attempts=0;login_window=now;}limited=login_attempts>=5;
-        if(!limited){login_attempts++;unsigned char hash[32];ok=password_hash(pw,stored.salt,stored.password_iterations,hash)&&secure_equal(std::string(reinterpret_cast<char*>(hash),32),std::string(reinterpret_cast<char*>(stored.password_hash),32));
-            if(ok){login_attempts=0;session=random_text(32);csrf=random_text(16);session_expiry=now+SESSION_MS;token=csrf;}}
+        if(!limited){login_attempts++;std::memcpy(salt.data(),stored.salt,salt.size());std::memcpy(expected.data(),stored.password_hash,expected.size());iterations=stored.password_iterations;}
     }
     if(limited){httpd_resp_set_status(r,"429 Too Many Requests");return httpd_resp_sendstr(r,"retry later");}
+    const int64_t started=milliseconds();unsigned char hash[32]{};
+    bool ok=password_hash(pw,salt.data(),iterations,hash)&&secure_equal(std::string(reinterpret_cast<char*>(hash),32),std::string(reinterpret_cast<const char*>(expected.data()),32));
+    ESP_LOGI("auth","Password verification completed in %lld ms",(long long)(milliseconds()-started));
+    const uint32_t target=std::strlen(CONFIG_BETLEM_SIMULATION_BOOTSTRAP_PASSWORD)?SIMULATION_ITERATIONS:HARDWARE_ITERATIONS;
+    std::array<unsigned char,16> new_salt{};std::array<unsigned char,32> new_hash{};
+    const bool migrate=ok&&iterations!=target;
+    if(migrate){esp_fill_random(new_salt.data(),new_salt.size());
+        if(!password_hash(pw,new_salt.data(),target,new_hash.data()))return httpd_resp_send_err(r,HTTPD_500_INTERNAL_SERVER_ERROR,"password hash failed");}
+    esp_err_t migration_error=ESP_OK;
+    // Network events, status LED and BOOT remain responsive during hashing.
+    {SettingsGuard g;
+        ok=ok&&iterations==stored.password_iterations&&std::memcmp(salt.data(),stored.salt,salt.size())==0&&
+            secure_equal(std::string(reinterpret_cast<const char*>(expected.data()),32),std::string(reinterpret_cast<const char*>(stored.password_hash),32));
+        if(ok&&migrate){Stored next=stored;next.password_iterations=target;
+            std::memcpy(next.salt,new_salt.data(),new_salt.size());std::memcpy(next.password_hash,new_hash.data(),new_hash.size());
+            migration_error=persist(next);
+            if(migration_error==ESP_OK)stored=next;else ok=false;
+        }
+        if(ok){login_attempts=0;session=random_text(32);csrf=random_text(16);session_expiry=milliseconds()+SESSION_MS;token=csrf;
+            cookie="betlem_session="+session+"; HttpOnly; SameSite=Strict; Path=/; Max-Age=1800";}
+    }
+    if(migration_error!=ESP_OK)return httpd_resp_send_err(r,HTTPD_500_INTERNAL_SERVER_ERROR,"NVS commit failed");
     if(!ok){httpd_resp_set_status(r,"401 Unauthorized");return httpd_resp_sendstr(r,"invalid password");}
-    {SettingsGuard g;cookie="betlem_session="+session+"; HttpOnly; SameSite=Strict; Path=/; Max-Age=1800";}
     httpd_resp_set_hdr(r,"Set-Cookie",cookie.c_str());
     auto *out=cJSON_CreateObject();cJSON_AddStringToObject(out,"csrf",token.c_str());return json(r,out);
 }
