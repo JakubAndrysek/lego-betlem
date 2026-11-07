@@ -1,0 +1,38 @@
+name: ESP32-S3 boot and disabled motor bridges
+version: 1
+author: LEGO Betlem
+steps:
+  - wait-serial: 'Web server ready'
+  - delay: 500ms
+  - expect-pin:
+      part-id: esp
+      name: 37
+      value: 0
+  - expect-pin:
+      part-id: esp
+      name: 47
+      value: 0
+  - expect-pin:
+      part-id: esp
+      name: 17
+      value: 0
+  - expect-pin:
+      part-id: esp
+      name: 9
+      value: 0
+  - expect-pin:
+      part-id: esp
+      name: 4
+      value: 0
+  - expect-pin:
+      part-id: esp
+      name: 7
+      value: 0
+  - expect-pin:
+      part-id: esp
+      name: 1
+      value: 0
+  - expect-pin:
+      part-id: esp
+      name: 41
+      value: 0

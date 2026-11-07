@@ -1,0 +1,17 @@
+
+Processing -U flash:v:legacy/backups/2026-11-05-mega2560/original-flash.hex:i
+Verifying 262144 bytes of flash against input file original-flash.hex
+Reading | ################################################## | 100% 32.14s
+262144 bytes of flash verified
+
+Processing -U eeprom:v:legacy/backups/2026-11-05-mega2560/original-eeprom.hex:i
+Verifying 4096 bytes of eeprom against input file original-eeprom.hex
+Reading | ################################################## | 100% 4.66s
+4096 bytes of eeprom verified
+
+Processing -U eeprom:v:legacy/backups/2026-11-05-mega2560/original-eeprom.bin:r
+Verifying 4096 bytes of eeprom against input file original-eeprom.bin
+Reading | ################################################## | 100% 4.75s
+4096 bytes of eeprom verified
+
+Avrdude done.  Thank you.

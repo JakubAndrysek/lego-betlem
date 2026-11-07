@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zapojení ESP32-S3 v krabičce</title>
+<style>
+html,body{margin:0;background:transparent;color:var(--foreground,CanvasText);font-family:var(--font-sans,system-ui)}*{box-sizing:border-box}
+#wiring{display:grid;gap:16px}h2,h3,p{margin:0}h2{font-size:18px}h3{font-size:15px}small,.muted{color:var(--muted-foreground,GrayText);font-size:12px}
+.layout{display:grid;grid-template-columns:1fr 1.05fr 1fr;gap:16px;align-items:stretch}.socket,.devkit,.detail{background:var(--card,Canvas);border:1px solid var(--border,GrayText);border-radius:var(--radius,8px);padding:16px}
+.socket{color:inherit;text-align:left;font:inherit;cursor:pointer;display:grid;gap:8px}.socket[aria-pressed=true]{border:2px solid var(--primary,Highlight);padding:15px}.socket code{font-size:12px;white-space:normal}
+.devkit{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;gap:16px;background:var(--secondary,Canvas)}
+.antenna{border:2px dashed var(--border,GrayText);padding:12px 4px;width:100%;font-size:12px}.module{border:1px solid var(--border,GrayText);padding:16px 8px;width:100%;font-size:14px}.usb{display:flex;gap:8px;font:11px var(--font-mono,monospace)}.usb span{border:1px solid var(--border,GrayText);padding:6px 3px}.k2{grid-area:1/1}.k3{grid-area:1/3}.k1{grid-area:2/1}.k0{grid-area:2/3}
+.pins{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px}.pin{display:grid;text-align:center;gap:6px;padding:8px 0;background:var(--secondary,Canvas);border-radius:4px;font-size:12px}.pin b{font-family:var(--font-mono,monospace);font-weight:500;font-size:14px}.pin small{font-size:11px}.note{font-size:13px;line-height:1.55}.power{padding:12px 16px;border:1px solid var(--border,GrayText);border-radius:var(--radius,8px);font-size:13px}.sources{font-size:12px}a{color:var(--primary,LinkText)}
+@media(max-width:480px){.layout{gap:8px;grid-template-columns:1fr 1fr}.devkit{grid-column:1/3;grid-row:2;padding:12px;flex-direction:row}.antenna{width:auto;max-width:80px}.module{width:auto}.k2{grid-area:1/1}.k3{grid-area:1/2}.k1{grid-area:3/1}.k0{grid-area:3/2}.socket{padding:12px}.socket[aria-pressed=true]{padding:11px}.pins{grid-template-columns:repeat(4,1fr)}.usb{flex-direction:column}}
+</style></head><body><div id="wiring">
+<div><h2>Čtyři svazky podle rohů krabičky</h2><p class="muted">Pohled shora · DevKitC-1 bez PSRAM · klikni na konektor</p></div>
+<div class="layout" aria-label="Umístění čtyř motorových konektorů kolem ESP32-S3">
+<button class="socket k2" data-key="K2" aria-pressed="true"><h3>K2 · levý horní</h3><span>L298N č. 2</span><code>m4 + m5</code><small>7 vodičů k modulu</small></button>
+<button class="socket k3" data-key="K3" aria-pressed="false"><h3>K3 · pravý horní</h3><span>L298N č. 3</span><code>m6 + m7</code><small>7 vodičů k modulu</small></button>
+<div class="devkit"><div class="antenna">ANTÉNA<br>volný prostor</div><div class="module">ESP32-S3<br><strong>DevKitC-1</strong><br><small>bez PSRAM</small></div><div class="usb"><span>USB–UART</span><span>USB nativní</span></div></div>
+<button class="socket k1" data-key="K1" aria-pressed="false"><h3>K1 · levý dolní</h3><span>L298N č. 1</span><code>m2 + m3</code><small>7 vodičů k modulu</small></button>
+<button class="socket k0" data-key="K0" aria-pressed="false"><h3>K0 · pravý dolní</h3><span>L298N č. 0</span><code>m0 + m1</code><small>7 vodičů k modulu</small></button>
+</div>
+<div class="detail" aria-live="polite"><h3 id="connector-name">K2 · L298N č. 2 · m4 / m5</h3><div class="pins" id="pins"></div><p class="note" id="connector-note" style="margin-top:12px"></p></div>
+<div class="power">PWR samostatně: <strong>5,0 V + GND</strong> · 12 V motorů zůstává na silové svorkovnici.<br>Ke všem osmi ENA/ENB přidat 10 kΩ na GND a odstranit jejich propojky na 5 V.</div>
+<p class="note">Nové konektory jsou na pasivním adaptéru. K0 má jediný spoj přes strany: IN4 → GPIO12 vlevo. Ostatní svazky vedou ze své strany. USB, UART, strapping piny i RGB LED zůstávají volné.</p>
+<p class="sources">Pinout: <a href="https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20221130.pdf">Espressif DevKitC-1</a> · GPIO35–37 vyžadují variantu bez Octal paměti.</p>
+</div><script>
+const connectors={K2:{module:2,motors:'m4 / m5',pins:['GND',4,5,6,15,16,7]},K1:{module:1,motors:'m2 / m3',pins:['GND',17,18,8,10,11,9]},K3:{module:3,motors:'m6 / m7',pins:['GND',1,2,42,40,39,41]},K0:{module:0,motors:'m0 / m1',pins:['GND',37,36,35,21,12,47]}};
+const names=['GND','ENA','IN1','IN2','IN3','IN4','ENB'];
+function selectConnector(key){const c=connectors[key];document.getElementById('connector-name').textContent=`${key} · L298N č. ${c.module} · ${c.motors}`;document.getElementById('pins').innerHTML=c.pins.map((p,i)=>`<div class="pin"><small>pin ${i+1}</small><span>${names[i]}</span><b>${p==='GND'?'GND':'IO'+p}</b></div>`).join('');document.getElementById('connector-note').textContent=key==='K0'?'GPIO37/36/35 jsou volné pouze u zvolené varianty bez Octal paměti. IN4 na GPIO12 vede přes adaptér na levou lištu.':'Pořadí: zem, tři vstupy motoru A, dva směrové vstupy motoru B a jeho PWM. Čísla IO jsou GPIO ESP.';document.querySelectorAll('[data-key]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===key)));}
+document.querySelectorAll('[data-key]').forEach(b=>b.addEventListener('click',()=>selectConnector(b.dataset.key)));selectConnector('K2');
+</script></body></html>

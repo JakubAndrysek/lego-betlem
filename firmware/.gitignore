@@ -1,0 +1,11 @@
+/build/
+/sdkconfig
+/sdkconfig.old
+/managed_components/
+/build-wokwi/
+/sdkconfig.wokwi
+/sdkconfig.wokwi.old
+/wokwi-artifacts/
+/*.vcd
+/build-settings/
+/.cache/

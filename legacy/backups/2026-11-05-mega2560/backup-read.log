@@ -1,0 +1,17 @@
+
+Processing -U flash:r:legacy/backups/2026-11-05-mega2560/original-flash.hex:i
+Reading flash memory ...
+Reading | ################################################## | 100% 32.11s
+Writing 262144 bytes to output file original-flash.hex
+
+Processing -U eeprom:r:legacy/backups/2026-11-05-mega2560/original-eeprom.hex:i
+Reading eeprom memory ...
+Reading | ################################################## | 100% 4.77s
+Writing 4096 bytes to output file original-eeprom.hex
+
+Processing -U eeprom:r:legacy/backups/2026-11-05-mega2560/original-eeprom.bin:r
+Reading eeprom memory ...
+Reading | ################################################## | 100% 4.71s
+Writing 4096 bytes to output file original-eeprom.bin
+
+Avrdude done.  Thank you.

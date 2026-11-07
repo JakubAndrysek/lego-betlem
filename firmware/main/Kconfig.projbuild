@@ -1,0 +1,28 @@
+menu "Betlem"
+config BETLEM_DRIVE_OUTPUTS
+    bool "Enable physical motor outputs (verify wiring first)"
+    default n
+config BETLEM_PWM_HZ
+    int "PWM frequency Hz (requires mechanical verification)"
+    range 50 20000
+    default 490
+config BETLEM_WIFI_SSID
+    string "Wi-Fi station SSID"
+    default ""
+config BETLEM_WIFI_PASSWORD
+    string "Wi-Fi station password"
+    default ""
+config BETLEM_AP_PASSWORD
+    string "Service AP password (8+ characters; empty disables AP)"
+    default ""
+config BETLEM_MOCK_URL
+    string "Mock bank full HTTP URL (empty disables polling)"
+    default ""
+config BETLEM_POLL_SECONDS
+    int "Minimum seconds AFTER request completion before next bank poll"
+    range 35 3600
+    default 35
+config BETLEM_SIMULATION_BOOTSTRAP_PASSWORD
+    string "PUBLIC simulation-only bootstrap password (empty on hardware)"
+    default ""
+endmenu

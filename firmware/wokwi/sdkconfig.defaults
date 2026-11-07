@@ -1,0 +1,7 @@
+# Public simulation-only configuration. Never use real Wi-Fi or bank secrets here.
+CONFIG_BETLEM_DRIVE_OUTPUTS=y
+CONFIG_BETLEM_WIFI_SSID="Wokwi-GUEST"
+CONFIG_BETLEM_WIFI_PASSWORD=""
+CONFIG_BETLEM_SIMULATION_BOOTSTRAP_PASSWORD="wokwi-test-only"
+CONFIG_BETLEM_MOCK_URL="http://host.wokwi.internal:8081/v1/rest/last/mock-token/transactions.json"
+CONFIG_BETLEM_POLL_SECONDS=35
