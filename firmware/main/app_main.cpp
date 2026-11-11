@@ -1,4 +1,5 @@
 #include "relay_core.h"
+#include "lighting_service.h"
 #include "clock_core.h"
 #include "board_io.h"
 #include "board_pins.h"
@@ -172,6 +173,7 @@ static esp_err_t get_status(httpd_req_t *r){
     cJSON_AddNumberToObject(j,"utc_offset_s",clock.utc_offset_s);
     cJSON_AddBoolToObject(j,"daylight_saving",clock.daylight_saving);
     cJSON_AddNumberToObject(j,"last_time_sync_age_s",last_sync>=0?std::max<int64_t>(0,(now_ms()-last_sync)/1000):-1);
+    lighting_add_status(j);
     return json_reply(r,j);
 }
 static esp_err_t run(httpd_req_t *r){
@@ -209,6 +211,7 @@ static void start_web(){
         {"/api/status",HTTP_GET,get_status,nullptr},{"/api/run",HTTP_POST,run,nullptr},{"/api/stop",HTTP_POST,stop,nullptr},{"/api/resume",HTTP_POST,resume,nullptr}};
     for(const auto &route:routes)ESP_ERROR_CHECK(httpd_register_uri_handler(server,&route));
     device_settings_register_routes(server);
+    lighting_register_routes(server);
     ESP_LOGI(TAG,"Web server ready");
 }
 struct BankResponse { std::string body; bool overflow=false; };
@@ -282,7 +285,7 @@ extern "C" void app_main(){
     // Never silently erase NVS on schema/corruption errors.
     ESP_ERROR_CHECK(nvs_flash_init());lock=xSemaphoreCreateMutex();
     if(!lock)ESP_ERROR_CHECK(ESP_ERR_NO_MEM);
-    load_storage();init_outputs();board_io_init();device_settings_init();start_web();
+    load_storage();init_outputs();board_io_init();device_settings_init();lighting_init();start_web();
     if(xTaskCreate(board_task,"board_status",3072,nullptr,3,nullptr)!=pdPASS)ESP_ERROR_CHECK(ESP_ERR_NO_MEM);
     if(xTaskCreatePinnedToCore(relay_task,"relay",4096,nullptr,8,nullptr,1)!=pdPASS)ESP_ERROR_CHECK(ESP_ERR_NO_MEM);
     if(xTaskCreatePinnedToCore(bank_task,"bank",8192,nullptr,4,nullptr,0)!=pdPASS)ESP_ERROR_CHECK(ESP_ERR_NO_MEM);

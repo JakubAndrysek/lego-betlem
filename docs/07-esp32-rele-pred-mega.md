@@ -8,8 +8,8 @@ jen na nastavenou dobu sepne napájení celé jednotky.
 
 | ESP32-S3 | Zapojení |
 | --- | --- |
-| GPIO4 | IN1 modulu relé, spíná napájení původní jednotky |
-| GPIO5 | IN2, rezervní kanál, firmware drží vypnutý |
+| GPIO14 | IN1 modulu relé, spíná napájení původní jednotky |
+| GPIO13 | IN2, rezervní kanál, firmware drží vypnutý |
 | GND | Zem řídicí strany kompatibilního reléového modulu |
 | 5V / USB | Samostatné trvalé napájení ESP před spínacím kontaktem |
 
@@ -26,8 +26,8 @@ Vstupní napájení původní jednotky
   ├── samostatný zdroj / měnič pro ESP + řídicí stranu relé (stále zapnuto)
   └── COM relé 1 → NO relé 1 → původní vstup celé jednotky s Mega a motory
                               (zbytek původního zapojení beze změny)
-GPIO4 → IN1 reléového modulu
-GPIO5 → rezervní IN2, případně zatím nezapojovat
+GPIO14 → IN1 reléového modulu
+GPIO13 → rezervní IN2, případně zatím nezapojovat
 ```
 
 Pro spínání celé původní jednotky přeruš kladnou větev jejího nízkonapěťového

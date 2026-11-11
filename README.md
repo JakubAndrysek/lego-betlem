@@ -2,8 +2,9 @@
 
 Původní **Arduino Mega, LCD, motory i jeho firmware zůstávají beze změny**.
 ESP32-S3 DevKit bez PSRAM přidává Wi-Fi/web, bankovní API a časované zapínání
-napájení celé původní jednotky přes relé na **GPIO4**. **GPIO5** je rezervní.
+napájení celé původní jednotky přes relé na **GPIO14**. **GPIO13** je rezervní.
 
+- [Osvětlení: 18 GPIO kanálů, efekty a denní rozvrh](docs/09-osvetleni-led.md)
 - [První připojení, RGB LED, BOOT a testovací platby](docs/08-prvni-spusteni-wifi-a-test-plateb.md)
 - [Aktuální zapojení ESP + relé před Mega](docs/07-esp32-rele-pred-mega.md)
 - [ESP-IDF firmware a API](firmware/README.md)
@@ -25,3 +26,6 @@ použij dokument 07. ESP napájej trvale před relé, původní napájení Mega 
 Pevné výchozí heslo AP a správce se při sestavení čte z lokálního `.env`
 (`.env.example` je šablona). `.env` ani build artefakty nepatří do Gitu;
 heslo se nevypisuje na sériovou linku.
+
+Osvětlení má vlastní denní rozvrh a 18 samostatně nastavitelných světelných
+kanálů. Jeho nastavení ani náhled neovládají motorové relé.

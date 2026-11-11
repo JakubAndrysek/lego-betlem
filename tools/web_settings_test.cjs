@@ -15,6 +15,9 @@ const { chromium } = require('playwright');
     bank_token_set: false, production_armed: false, wifi_connected: true, ap_active: false, ip: '192.0.2.10' };
   const config = { version: 1, demo_enabled: false, demo_interval_s: 900, demo_duration_s: 20,
     manual_duration_s: 120, donation_duration_s: 120, max_run_s: 900 };
+  const lightPins = [4,5,6,7,8,9,10,11,1,2,12,15,16,17,18,21,38,47];
+  const lights = {version:1,enabled:true,start_minute:960,end_minute:0,allowed_pins:lightPins,
+    channels:lightPins.map((pin,id)=>({id,pin,name:'Světlo '+(id+1),enabled:false,effect:'steady',brightness:70,min_brightness:10,period_ms:2000,on_ms:500,off_ms:500,delay_s:0,early_off_s:0,fade_in_s:5,fade_out_s:5}))};
   const writes = [];
   let failNext = false;
   let settingsReads = 0;
@@ -33,7 +36,7 @@ const { chromium } = require('playwright');
     if (url.pathname === '/api/settings' && ++settingsReads > 1) return route.fulfill({ status: 503, body: 'Settings refresh unavailable' });
     const values = {
       '/api/auth': { authenticated: true, csrf: 'public-browser-test' },
-      '/api/settings': settings, '/api/config': config,
+      '/api/settings': settings, '/api/config': config, '/api/lights': lights,
       '/api/status': { running: false, remaining_s: 0, automation_paused: false, source: 'idle',
         next_demo_s: -1, dry_run: false, relay_active_level: 1, bank_state: 'disabled', bank_http_status: 0,
         last_poll_age_s: -1, donor: '', time_valid: true, local_time: '11.11.2026 16:30:00', daylight_saving: false, last_time_sync_age_s: 5, wifi_connected: settings.wifi_connected, ap_active: settings.ap_active, ip: settings.ip }

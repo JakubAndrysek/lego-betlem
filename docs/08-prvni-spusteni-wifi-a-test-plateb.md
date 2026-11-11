@@ -1,7 +1,7 @@
 # První spuštění ESP32, změna Wi-Fi a testovací platby
 
-Aktuální varianta s původním Mega a relé GPIO4. ESP32-S3 má trvalé napájení
-před relé. GPIO5 zůstává vypnuté. RGB LED je na GPIO48, BOOT na GPIO0.
+Aktuální varianta s původním Mega a relé GPIO14. ESP32-S3 má trvalé napájení
+před relé. GPIO13 zůstává vypnuté. RGB LED je na GPIO148, BOOT na GPIO0.
 Do Mega se nic nenahrává.
 
 ## Připojení k právě nahrané desce
@@ -37,11 +37,11 @@ heslem je nutné vyplnit nové. Otevřenou síť označ checkboxem.
 | Bliká modře | Připojuje se k uložené Wi-Fi / síť není dostupná |
 | Bliká žlutě | První nastavení bez Wi-Fi nebo dočasný servisní režim BOOT |
 | Svítí zeleně | Připojeno k Wi-Fi, relé vypnuté |
-| Svítí fialově | Relé GPIO4 zapnuté (má přednost před síťovou signalizací) |
+| Svítí fialově | Relé GPIO14 zapnuté (má přednost před síťovou signalizací) |
 | Svítí bíle | BOOT je právě stisknutý |
 
 Při blikání modře může být současně dostupné fallback AP. Barva nerozlišuje
-stav bankovního serveru; ten je na webu. Signál GPIO4 je ve fyzickém profilu
+stav bankovního serveru; ten je na webu. Signál GPIO14 je ve fyzickém profilu
 povolen. Skutečné sepnutí kontaktu závisí také na správném
 `RELAY_ACTIVE_LEVEL` v `firmware/main/board_pins.h`: 1 = HIGH, 0 = LOW.
 

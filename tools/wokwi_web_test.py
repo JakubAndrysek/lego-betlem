@@ -86,7 +86,7 @@ def main():
     assert code == 200
     code, status = request('/api/status')
     assert code == 200 and status['running'] and status['source'] == 'manual'
-    assert status['relay_pin'] == 14 and status['relay_active_level'] == 1
+    assert status['relay_pin'] == 14 and status['relay_active_level'] == 0
     assert not status['reserved_relay_on']
     code, _ = request('/api/config', 'PUT', test_config, csrf)
     assert code == 400, 'Configuration must not change while relay is on'

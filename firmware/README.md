@@ -1,7 +1,7 @@
 # ESP-IDF: síťové spínání napájení Betlému
 
 ESP32-S3 DevKit bez PSRAM, ESP-IDF 6.0.2, C++. Původní Mega zůstává beze změny.
-GPIO4 ovládá relé napájení, GPIO5 je rezervní a trvale neaktivní.
+GPIO14 ovládá relé napájení, GPIO13 je rezervní a trvale neaktivní.
 [Zapojení a provozní chování](../docs/07-esp32-rele-pred-mega.md).
 
 Kompletní postup pro skutečnou desku: [první připojení, RGB LED, změna Wi-Fi přes BOOT a mock platby](../docs/08-prvni-spusteni-wifi-a-test-plateb.md).
@@ -150,7 +150,7 @@ cookies sdíleným mezi localhost porty.
 
 ASan/UBSan host testy ověřují časování relé, prodlužování, limity, pozastavení,
 přeskočené intervaly, bankovní parser a ID, nastavení i PBKDF2 známé vektory.
-[Wokwi](wokwi/README.md) ověřuje boot GPIO4/5 a skutečné HTTP API včetně platby.
+[Wokwi](wokwi/README.md) ověřuje boot GPIO14/13 a skutečné HTTP API včetně platby.
 OTA, garantovaná fronta odměn a hardwarové nouzové vypnutí nejsou implementované.
 Lokální `components/json/` obsahuje cJSON 1.7.17 s MIT licencí pro offline build.
 
@@ -183,3 +183,9 @@ synchronizace. Do té doby web výslovně ukazuje čekání, nikoli neplatné da
 API `/api/status` přidává `time_valid`, `local_time`, `timezone`,
 `time_zone_abbreviation`, `daylight_saving`, `utc_offset_s` a
 `last_time_sync_age_s` (-1 před první synchronizací).
+
+## Osvětlení
+
+Podporováno je 18 nezávislých GPIO světelných kanálů se společným pražským
+rozvrhem, čtyřmi efekty, plynulými přechody a časově omezenými náhledy.
+Výchozí kanály jsou vypnuté. Viz [konfigurace, zapojení a API osvětlení](../docs/09-osvetleni-led.md).

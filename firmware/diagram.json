@@ -20,7 +20,7 @@
       "left": 220,
       "attrs": {
         "color": "green",
-        "label": "Napajeni Mega GPIO14 (HIGH = ON)"
+        "label": "Napajeni Mega GPIO14 (LOW = ON)"
       }
     },
     {
@@ -38,25 +38,388 @@
       "top": -170,
       "left": 220,
       "attrs": {}
+    },
+    {
+      "type": "wokwi-led",
+      "id": "light0",
+      "top": 300,
+      "left": -630,
+      "attrs": {
+        "color": "yellow",
+        "label": "Svetlo 1 GPIO4"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "lr0",
+      "top": 355,
+      "left": -630,
+      "attrs": {
+        "value": "1000"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "light1",
+      "top": 300,
+      "left": -530,
+      "attrs": {
+        "color": "yellow",
+        "label": "Svetlo 2 GPIO5"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "lr1",
+      "top": 355,
+      "left": -530,
+      "attrs": {
+        "value": "1000"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "light2",
+      "top": 300,
+      "left": -430,
+      "attrs": {
+        "color": "yellow",
+        "label": "Svetlo 3 GPIO6"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "lr2",
+      "top": 355,
+      "left": -430,
+      "attrs": {
+        "value": "1000"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "light3",
+      "top": 300,
+      "left": -330,
+      "attrs": {
+        "color": "yellow",
+        "label": "Svetlo 4 GPIO7"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "lr3",
+      "top": 355,
+      "left": -330,
+      "attrs": {
+        "value": "1000"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "light4",
+      "top": 300,
+      "left": -230,
+      "attrs": {
+        "color": "yellow",
+        "label": "Svetlo 5 GPIO8"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "lr4",
+      "top": 355,
+      "left": -230,
+      "attrs": {
+        "value": "1000"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "light5",
+      "top": 300,
+      "left": -130,
+      "attrs": {
+        "color": "yellow",
+        "label": "Svetlo 6 GPIO9"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "lr5",
+      "top": 355,
+      "left": -130,
+      "attrs": {
+        "value": "1000"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "light6",
+      "top": 300,
+      "left": -30,
+      "attrs": {
+        "color": "yellow",
+        "label": "Svetlo 7 GPIO10"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "lr6",
+      "top": 355,
+      "left": -30,
+      "attrs": {
+        "value": "1000"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "light7",
+      "top": 300,
+      "left": 70,
+      "attrs": {
+        "color": "yellow",
+        "label": "Svetlo 8 GPIO11"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "lr7",
+      "top": 355,
+      "left": 70,
+      "attrs": {
+        "value": "1000"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "light8",
+      "top": 300,
+      "left": 170,
+      "attrs": {
+        "color": "yellow",
+        "label": "Svetlo 9 GPIO1"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "lr8",
+      "top": 355,
+      "left": 170,
+      "attrs": {
+        "value": "1000"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "light9",
+      "top": 440,
+      "left": -630,
+      "attrs": {
+        "color": "yellow",
+        "label": "Svetlo 10 GPIO2"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "lr9",
+      "top": 495,
+      "left": -630,
+      "attrs": {
+        "value": "1000"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "light10",
+      "top": 440,
+      "left": -530,
+      "attrs": {
+        "color": "yellow",
+        "label": "Svetlo 11 GPIO12"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "lr10",
+      "top": 495,
+      "left": -530,
+      "attrs": {
+        "value": "1000"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "light11",
+      "top": 440,
+      "left": -430,
+      "attrs": {
+        "color": "yellow",
+        "label": "Svetlo 12 GPIO15"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "lr11",
+      "top": 495,
+      "left": -430,
+      "attrs": {
+        "value": "1000"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "light12",
+      "top": 440,
+      "left": -330,
+      "attrs": {
+        "color": "yellow",
+        "label": "Svetlo 13 GPIO16"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "lr12",
+      "top": 495,
+      "left": -330,
+      "attrs": {
+        "value": "1000"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "light13",
+      "top": 440,
+      "left": -230,
+      "attrs": {
+        "color": "yellow",
+        "label": "Svetlo 14 GPIO17"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "lr13",
+      "top": 495,
+      "left": -230,
+      "attrs": {
+        "value": "1000"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "light14",
+      "top": 440,
+      "left": -130,
+      "attrs": {
+        "color": "yellow",
+        "label": "Svetlo 15 GPIO18"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "lr14",
+      "top": 495,
+      "left": -130,
+      "attrs": {
+        "value": "1000"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "light15",
+      "top": 440,
+      "left": -30,
+      "attrs": {
+        "color": "yellow",
+        "label": "Svetlo 16 GPIO21"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "lr15",
+      "top": 495,
+      "left": -30,
+      "attrs": {
+        "value": "1000"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "light16",
+      "top": 440,
+      "left": 70,
+      "attrs": {
+        "color": "yellow",
+        "label": "Svetlo 17 GPIO38"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "lr16",
+      "top": 495,
+      "left": 70,
+      "attrs": {
+        "value": "1000"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "light17",
+      "top": 440,
+      "left": 170,
+      "attrs": {
+        "color": "yellow",
+        "label": "Svetlo 18 GPIO47"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "lr17",
+      "top": 495,
+      "left": 170,
+      "attrs": {
+        "value": "1000"
+      }
+    },
+    {
+      "type": "wokwi-logic-analyzer",
+      "id": "lights0",
+      "top": -220,
+      "left": -600,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-logic-analyzer",
+      "id": "lights1",
+      "top": -220,
+      "left": -360,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-logic-analyzer",
+      "id": "lights2",
+      "top": -220,
+      "left": -120,
+      "attrs": {}
     }
   ],
   "connections": [
     [
-      "esp:14",
-      "power:A",
-      "green",
-      []
-    ],
-    [
-      "power:C",
+      "esp:3V3.1",
       "r1:1",
-      "black",
+      "red",
       []
     ],
     [
       "r1:2",
-      "esp:GND.1",
-      "black",
+      "power:A",
+      "red",
+      []
+    ],
+    [
+      "power:C",
+      "esp:14",
+      "green",
       []
     ],
     [
@@ -87,6 +450,456 @@
       "esp:RX",
       "$serialMonitor:TX",
       "",
+      []
+    ],
+    [
+      "esp:4",
+      "light0:A",
+      "yellow",
+      []
+    ],
+    [
+      "light0:C",
+      "lr0:1",
+      "black",
+      []
+    ],
+    [
+      "lr0:2",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "esp:5",
+      "light1:A",
+      "yellow",
+      []
+    ],
+    [
+      "light1:C",
+      "lr1:1",
+      "black",
+      []
+    ],
+    [
+      "lr1:2",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "esp:6",
+      "light2:A",
+      "yellow",
+      []
+    ],
+    [
+      "light2:C",
+      "lr2:1",
+      "black",
+      []
+    ],
+    [
+      "lr2:2",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "esp:7",
+      "light3:A",
+      "yellow",
+      []
+    ],
+    [
+      "light3:C",
+      "lr3:1",
+      "black",
+      []
+    ],
+    [
+      "lr3:2",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "esp:8",
+      "light4:A",
+      "yellow",
+      []
+    ],
+    [
+      "light4:C",
+      "lr4:1",
+      "black",
+      []
+    ],
+    [
+      "lr4:2",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "esp:9",
+      "light5:A",
+      "yellow",
+      []
+    ],
+    [
+      "light5:C",
+      "lr5:1",
+      "black",
+      []
+    ],
+    [
+      "lr5:2",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "esp:10",
+      "light6:A",
+      "yellow",
+      []
+    ],
+    [
+      "light6:C",
+      "lr6:1",
+      "black",
+      []
+    ],
+    [
+      "lr6:2",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "esp:11",
+      "light7:A",
+      "yellow",
+      []
+    ],
+    [
+      "light7:C",
+      "lr7:1",
+      "black",
+      []
+    ],
+    [
+      "lr7:2",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "esp:1",
+      "light8:A",
+      "yellow",
+      []
+    ],
+    [
+      "light8:C",
+      "lr8:1",
+      "black",
+      []
+    ],
+    [
+      "lr8:2",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "esp:2",
+      "light9:A",
+      "yellow",
+      []
+    ],
+    [
+      "light9:C",
+      "lr9:1",
+      "black",
+      []
+    ],
+    [
+      "lr9:2",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "esp:12",
+      "light10:A",
+      "yellow",
+      []
+    ],
+    [
+      "light10:C",
+      "lr10:1",
+      "black",
+      []
+    ],
+    [
+      "lr10:2",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "esp:15",
+      "light11:A",
+      "yellow",
+      []
+    ],
+    [
+      "light11:C",
+      "lr11:1",
+      "black",
+      []
+    ],
+    [
+      "lr11:2",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "esp:16",
+      "light12:A",
+      "yellow",
+      []
+    ],
+    [
+      "light12:C",
+      "lr12:1",
+      "black",
+      []
+    ],
+    [
+      "lr12:2",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "esp:17",
+      "light13:A",
+      "yellow",
+      []
+    ],
+    [
+      "light13:C",
+      "lr13:1",
+      "black",
+      []
+    ],
+    [
+      "lr13:2",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "esp:18",
+      "light14:A",
+      "yellow",
+      []
+    ],
+    [
+      "light14:C",
+      "lr14:1",
+      "black",
+      []
+    ],
+    [
+      "lr14:2",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "esp:21",
+      "light15:A",
+      "yellow",
+      []
+    ],
+    [
+      "light15:C",
+      "lr15:1",
+      "black",
+      []
+    ],
+    [
+      "lr15:2",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "esp:38",
+      "light16:A",
+      "yellow",
+      []
+    ],
+    [
+      "light16:C",
+      "lr16:1",
+      "black",
+      []
+    ],
+    [
+      "lr16:2",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "esp:47",
+      "light17:A",
+      "yellow",
+      []
+    ],
+    [
+      "light17:C",
+      "lr17:1",
+      "black",
+      []
+    ],
+    [
+      "lr17:2",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "esp:GND.1",
+      "lights0:GND",
+      "black",
+      []
+    ],
+    [
+      "esp:4",
+      "lights0:D0",
+      "yellow",
+      []
+    ],
+    [
+      "esp:5",
+      "lights0:D1",
+      "yellow",
+      []
+    ],
+    [
+      "esp:6",
+      "lights0:D2",
+      "yellow",
+      []
+    ],
+    [
+      "esp:7",
+      "lights0:D3",
+      "yellow",
+      []
+    ],
+    [
+      "esp:8",
+      "lights0:D4",
+      "yellow",
+      []
+    ],
+    [
+      "esp:9",
+      "lights0:D5",
+      "yellow",
+      []
+    ],
+    [
+      "esp:10",
+      "lights0:D6",
+      "yellow",
+      []
+    ],
+    [
+      "esp:11",
+      "lights0:D7",
+      "yellow",
+      []
+    ],
+    [
+      "esp:GND.1",
+      "lights1:GND",
+      "black",
+      []
+    ],
+    [
+      "esp:1",
+      "lights1:D0",
+      "yellow",
+      []
+    ],
+    [
+      "esp:2",
+      "lights1:D1",
+      "yellow",
+      []
+    ],
+    [
+      "esp:12",
+      "lights1:D2",
+      "yellow",
+      []
+    ],
+    [
+      "esp:15",
+      "lights1:D3",
+      "yellow",
+      []
+    ],
+    [
+      "esp:16",
+      "lights1:D4",
+      "yellow",
+      []
+    ],
+    [
+      "esp:17",
+      "lights1:D5",
+      "yellow",
+      []
+    ],
+    [
+      "esp:18",
+      "lights1:D6",
+      "yellow",
+      []
+    ],
+    [
+      "esp:21",
+      "lights1:D7",
+      "yellow",
+      []
+    ],
+    [
+      "esp:GND.1",
+      "lights2:GND",
+      "black",
+      []
+    ],
+    [
+      "esp:38",
+      "lights2:D0",
+      "yellow",
+      []
+    ],
+    [
+      "esp:47",
+      "lights2:D1",
+      "yellow",
       []
     ]
   ]

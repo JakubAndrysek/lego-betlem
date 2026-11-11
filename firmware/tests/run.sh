@@ -33,3 +33,7 @@ fi
 c++ -std=c++17 -Wall -Wextra -Werror -fsanitize=address,undefined -I main main/clock_core.cpp tests/clock_core_test.cpp -o "$test_build/clock"
 "$test_build/clock"
 printf 'clock_core: Prague winter/summer and both DST transitions passed\n'
+
+c++ -std=c++17 -Wall -Wextra -Werror -fsanitize=address,undefined -I main main/lighting_core.cpp tests/lighting_core_test.cpp -o "$test_build/lights"
+"$test_build/lights"
+printf 'lighting_core: schedule, 18 pins, effects, fades and timed preview passed\n'

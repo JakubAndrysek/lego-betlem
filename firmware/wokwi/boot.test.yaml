@@ -7,8 +7,80 @@ steps:
   - expect-pin:
       part-id: esp
       name: 14
-      value: 0
+      value: 1
   - expect-pin:
       part-id: esp
       name: 13
+      value: 1
+  - expect-pin:
+      part-id: esp
+      name: 4
+      value: 0
+  - expect-pin:
+      part-id: esp
+      name: 5
+      value: 0
+  - expect-pin:
+      part-id: esp
+      name: 6
+      value: 0
+  - expect-pin:
+      part-id: esp
+      name: 7
+      value: 0
+  - expect-pin:
+      part-id: esp
+      name: 8
+      value: 0
+  - expect-pin:
+      part-id: esp
+      name: 9
+      value: 0
+  - expect-pin:
+      part-id: esp
+      name: 10
+      value: 0
+  - expect-pin:
+      part-id: esp
+      name: 11
+      value: 0
+  - expect-pin:
+      part-id: esp
+      name: 1
+      value: 0
+  - expect-pin:
+      part-id: esp
+      name: 2
+      value: 0
+  - expect-pin:
+      part-id: esp
+      name: 12
+      value: 0
+  - expect-pin:
+      part-id: esp
+      name: 15
+      value: 0
+  - expect-pin:
+      part-id: esp
+      name: 16
+      value: 0
+  - expect-pin:
+      part-id: esp
+      name: 17
+      value: 0
+  - expect-pin:
+      part-id: esp
+      name: 18
+      value: 0
+  - expect-pin:
+      part-id: esp
+      name: 21
+      value: 0
+  - expect-pin:
+      part-id: esp
+      name: 38
+      value: 0
+  - expect-pin:
+      part-id: esp
+      name: 47
       value: 0

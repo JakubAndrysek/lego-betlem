@@ -1,10 +1,11 @@
 # Wokwi: CLI testy a web přes privátní síť
 
 Konfigurace je v `firmware/wokwi.toml`, zapojení v `firmware/diagram.json`.
-Virtuální ESP32-S3-DevKitC-1 má 8 MB flash, žádnou PSRAM a jednu zelenou
-LED s 1k rezistorem místo relé. Zapojení: GPIO14 → anoda LED, katoda → rezistor → GND.
-Odpovídá `RELAY_ACTIVE_LEVEL=1`: HIGH rozsvítí LED (sepnuté relé), LOW ji zhasne. Logický analyzátor sleduje GPIO14 (D0)
-a rezervní GPIO13 (D1), který zůstává LOW. Mega se zde nesimuluje.
+Virtuální ESP32-S3-DevKitC-1 má 8 MB flash, žádnou PSRAM, kontrolku
+motorového relé GPIO14 aktivní při LOW a 18 žlutých kontrolek osvětlení
+se sériovými 1kΩ rezistory, aktivních při HIGH. Reléový GPIO13 je rezervní.
+Logické analyzátory sledují relé i všechny světelné kanály.
+[Konfigurace světel](../../docs/09-osvetleni-led.md).
 
 ## Nejdřív přelož firmware pro simulátor
 
@@ -43,7 +44,7 @@ existují; hodnotu tokenu nástroje nevypisují.
 ```
 
 Scénář `boot.test.yaml` čeká na start HTTP serveru a ověřuje, že GPIO14 i GPIO13
-jsou při bootu neaktivní (LOW pro aktuální polaritu). `Guru Meditation` je chyba; samotný timeout není
+jsou při bootu neaktivní (HIGH pro aktuální polaritu) a všech 18 světel LOW. `Guru Meditation` je chyba; samotný timeout není
 úspěch. Sériový záznam je v ignorované složce `firmware/wokwi-artifacts/`.
 
 Samostatný interaktivní CLI běh:
@@ -148,3 +149,15 @@ vypnuté s pozastavenou automatikou. Bez skutečného Fio tokenu.
   modul fyzicky testován nebyl. Wokwi LED scénář používá HIGH.
 - JavaScript webu prošel `node --check`, změny prošly `git diff --check`.
 - Do fyzických desek se nenahrávalo, reálné bankovní API se nepoužilo.
+
+## Test osvětlení
+
+```sh
+python3 tools/wokwi_lighting_test.py
+```
+
+Pouze proti veřejné simulaci přes privátní bránu VS Code na localhost:8180.
+Test ověří autentizaci/CSRF, rozsahy, duplicitní/rezervované piny, zápis
+18 kanálů, náhled všech světel, doběh, jednotlivý zakázaný kanál a Stop
+náhledu. Nakonec obnoví původní světelnou konfiguraci. Banku ani motorové
+relé nezapíná.
