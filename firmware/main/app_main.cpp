@@ -1,4 +1,5 @@
 #include "relay_core.h"
+#include "clock_core.h"
 #include "board_io.h"
 #include "board_pins.h"
 #include "bank_protocol.h"
@@ -162,6 +163,15 @@ static esp_err_t get_status(httpd_req_t *r){
     cJSON_AddBoolToObject(j,"wifi_connected",network.connected);
     cJSON_AddBoolToObject(j,"ap_active",network.ap_active);
     cJSON_AddStringToObject(j,"ip",network.ip.c_str());
+    const int64_t last_sync=device_last_time_sync_ms();
+    const auto clock=prague_clock(std::time(nullptr),last_sync>=0);
+    cJSON_AddBoolToObject(j,"time_valid",clock.valid);
+    cJSON_AddStringToObject(j,"local_time",clock.local_time.c_str());
+    cJSON_AddStringToObject(j,"timezone","Europe/Prague");
+    cJSON_AddStringToObject(j,"time_zone_abbreviation",clock.valid?(clock.daylight_saving?"CEST":"CET"):"");
+    cJSON_AddNumberToObject(j,"utc_offset_s",clock.utc_offset_s);
+    cJSON_AddBoolToObject(j,"daylight_saving",clock.daylight_saving);
+    cJSON_AddNumberToObject(j,"last_time_sync_age_s",last_sync>=0?std::max<int64_t>(0,(now_ms()-last_sync)/1000):-1);
     return json_reply(r,j);
 }
 static esp_err_t run(httpd_req_t *r){

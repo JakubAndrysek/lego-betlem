@@ -1,4 +1,6 @@
 #include "device_settings.h"
+#include "clock_core.h"
+#include <atomic>
 #include "settings_core.h"
 #include "password_kdf.h"
 #include "provisioning_secret.h"
@@ -43,6 +45,11 @@ std::string session,csrf;
 int64_t session_expiry=0,login_window=0;
 int login_attempts=0;
 bool connected=false,ap_active=false;
+std::atomic<int64_t> last_time_sync_ms{-1};
+void time_synchronized(struct timeval*){
+    last_time_sync_ms.store(esp_timer_get_time()/1000);
+    ESP_LOGI("clock","Time synchronized by SNTP (Europe/Prague)");
+}
 char ip_address[24]="";
 int64_t disconnected_since=0,connected_since=0,service_ap_until_ms=0;
 static int64_t milliseconds(){return esp_timer_get_time()/1000;}
@@ -305,7 +312,10 @@ void device_settings_init(){
     ESP_ERROR_CHECK(esp_netif_init());ESP_ERROR_CHECK(esp_event_loop_create_default());esp_netif_create_default_wifi_sta();esp_netif_create_default_wifi_ap();
     wifi_init_config_t init=WIFI_INIT_CONFIG_DEFAULT();ESP_ERROR_CHECK(esp_wifi_init(&init));ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM));
     ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT,ESP_EVENT_ANY_ID,wifi_event,nullptr));ESP_ERROR_CHECK(esp_event_handler_register(IP_EVENT,IP_EVENT_STA_GOT_IP,wifi_event,nullptr));
-    esp_sntp_config_t time_config=ESP_NETIF_SNTP_DEFAULT_CONFIG("pool.ntp.org");ESP_ERROR_CHECK(esp_netif_sntp_init(&time_config));
+    configure_prague_timezone();
+    esp_sntp_config_t time_config=ESP_NETIF_SNTP_DEFAULT_CONFIG("pool.ntp.org");
+    time_config.sync_cb=time_synchronized;
+    ESP_ERROR_CHECK(esp_netif_sntp_init(&time_config));
     if(xTaskCreate(wifi_manager,"wifi_settings",6144,nullptr,4,nullptr)!=pdPASS)ESP_ERROR_CHECK(ESP_ERR_NO_MEM);
 }
 DeviceSettings device_settings_snapshot(){SettingsGuard g;DeviceSettings s;s.revision=stored.revision;s.bank_epoch=stored.bank_epoch;s.bank_mode=BankMode(stored.mode);s.wifi_ssid=stored.ssid;s.wifi_password=stored.wifi_password;s.ap_password=stored.ap_password;s.mock_url=stored.mock_url;s.bank_token=stored.token;s.wifi_open=stored.wifi_open;s.production_armed=stored.production_armed;return s;}
@@ -331,3 +341,5 @@ void device_request_service_ap(){
     SettingsGuard g;service_ap_until_ms=milliseconds()+10*60*1000;
     ESP_LOGI("wifi","Service AP requested by BOOT; credentials preserved");
 }
+
+int64_t device_last_time_sync_ms(){return last_time_sync_ms.load();}

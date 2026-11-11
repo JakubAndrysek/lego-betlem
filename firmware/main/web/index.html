@@ -31,6 +31,7 @@ fieldset{border:0;padding:0;margin:0;min-width:0}fieldset:disabled .help{opacity
   <div class="head"><div class="status-line"><span id="power-dot" class="dot" aria-hidden="true"></span><h2 id="state">Zjišťuji stav…</h2></div><strong id="remaining" class="remaining" aria-live="off"></strong></div>
   <p id="next-demo" class="section-note"></p>
   <div class="overview-grid"><div class="overview-tile"><div class="tile-label">Připojení</div><strong id="network-overview">Zjišťuji stav…</strong></div><div class="overview-tile"><div class="tile-label">Platby</div><strong id="bank-overview">Zjišťuji stav…</strong></div></div>
+  <div class="inset" id="device-clock"><div class="head"><div><div class="tile-label">Čas zařízení · Praha</div><strong id="clock-time">Čekám na čas…</strong></div><span id="clock-zone" class="badge">Europe/Prague</span></div><p id="clock-detail" class="help" role="status"></p></div>
   <p id="donation" hidden></p>
   <div class="toolbar"><button id="run">Zapnout Betlém</button><button id="stop" class="stop">Vypnout a pozastavit</button><button id="resume" class="secondary">Obnovit automatiku</button></div>
   <p id="action-notice" class="message" role="status" style="margin-top:14px"></p>
@@ -129,15 +130,25 @@ function networkStatus(s){
 }
 const bankStates={disabled:'Banka je vypnutá',waiting_wifi:'Čeká na připojení Wi-Fi',production_not_armed:'Produkce není potvrzená',waiting_clock:'Čeká na synchronizaci času',invalid_mock_url:'Neplatná adresa testovacího serveru',settings_changed:'Používám nové nastavení',request_failed:'Server není dostupný',http_error:'Server vrátil chybu',invalid_response:'Nerozpoznaná odpověď serveru',checkpoint_failed:'Nepodařilo se uložit stav plateb',production_baselined:'Výchozí stav účtu uložen',ok_mock:'Testovací server je dostupný',ok_production:'Fio je připojeno'};
 function bankStatus(s){const text=bankStates[s.bank_state]||'Zjišťuji stav banky';$('bank').textContent=text;$('bank-overview').textContent=text;const good=['ok_mock','ok_production','production_baselined'].includes(s.bank_state);const bad=['http_error','invalid_response','checkpoint_failed','request_failed','invalid_mock_url'].includes(s.bank_state);$('bank-badge').textContent=good?'V pořádku':bad?'Zkontroluj připojení':s.bank_state==='disabled'?'Vypnuto':'Čekám';$('bank-badge').className='badge '+(good?'good':bad?'warn':'');const idleDetails={disabled:'Žádné bankovní dotazy se neodesílají.',waiting_wifi:'Kontrola plateb začne po připojení do místní sítě.',waiting_clock:'Čekám na čas potřebný k ověření zabezpečeného spojení.',production_not_armed:'V nastavení potvrď zapnutí skutečné banky.',invalid_mock_url:'Zkontroluj a ulož adresu testovacího serveru.'};$('bank-detail').textContent=idleDetails[s.bank_state]||((s.last_poll_age_s>=0?'Poslední kontrola před '+duration(Math.max(1,s.last_poll_age_s))+'. ':'Zatím neproběhla žádná kontrola. ')+(s.bank_http_status?'HTTP '+s.bank_http_status+'. ':'')+'Mezi dotazy je odstup alespoň 35 s.');}
+function clockStatus(s){
+  const valid=s.time_valid===true;
+  $('clock-time').textContent=valid?s.local_time:'Čas zatím není synchronizovaný';
+  $('clock-zone').textContent=valid?(s.daylight_saving?'Letní čas · CEST (UTC+2)':'Zimní čas · CET (UTC+1)'):'Europe/Prague';
+  $('clock-zone').className='badge '+(valid?'good':'warn');
+  $('clock-detail').textContent=valid?
+    (s.wifi_connected?'Synchronizováno přes internet.':'Wi-Fi je odpojená. Hodiny běží od poslední synchronizace.')+
+    ' Poslední synchronizace před '+duration(Math.max(1,s.last_time_sync_age_s)) +'. Letní a zimní čas se přepíná automaticky.':
+    'Připoj zařízení k Wi-Fi s přístupem k internetu. Čekám na odpověď časového serveru.';
+}
 async function pollStatus(){
   try{
     const s=await api('/api/status');powerRunning=s.running;$('dry').textContent=simulationBuild?'Wokwi simulace':s.dry_run?'Zkušební režim':'Zařízení připojeno';$('dry').className='badge good';
     $('state').textContent=s.running?'Betlém běží':s.automation_paused?'Automatika pozastavena':'Betlém je připraven';$('power-dot').className='dot '+(s.running?'good':s.automation_paused?'warn':'');$('remaining').textContent=s.running?duration(s.remaining_s):'';
     const sources={manual:'Ruční spuštění.',donation:'Spuštěno za platbu.',schedule:'Pravidelná ukázka.'};$('next-demo').textContent=(s.running?(sources[s.source]||'')+' ':'')+(s.next_demo_s>=0?'Další ukázka za '+duration(Math.max(1,s.next_demo_s))+'.':s.automation_paused?'Zapnutí za platby a ukázky je pozastavené.':'Pravidelné ukázky jsou vypnuté.');
     $('resume').hidden=!s.automation_paused;$('save-power').disabled=busy.has('power')||!dirty.has('power')||s.running;
-    bankStatus(s);if('wifi_connected' in s)networkStatus(s);
+    clockStatus(s);bankStatus(s);if('wifi_connected' in s)networkStatus(s);
     $('donation').hidden=!s.donor;$('donation').textContent=s.donor?'Děkujeme: '+s.donor+(s.message?' · '+s.message:''):'';
-  }catch(error){if(!$('app').hidden){$('dry').textContent='Spojení přerušeno';$('dry').className='badge warn';}}
+  }catch(error){if(!$('app').hidden){$('dry').textContent='Spojení přerušeno';$('dry').className='badge warn';$('clock-detail').textContent='Spojení s deskou je přerušené. Zobrazený čas se nyní neaktualizuje.';}}
   finally{if(!$('app').hidden)pollTimer=setTimeout(pollStatus,2000);}
 }
 function validate(section){const form=$(section+'-form');form.querySelectorAll('input').forEach(el=>el.setCustomValidity(''));

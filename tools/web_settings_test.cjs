@@ -36,13 +36,20 @@ const { chromium } = require('playwright');
       '/api/settings': settings, '/api/config': config,
       '/api/status': { running: false, remaining_s: 0, automation_paused: false, source: 'idle',
         next_demo_s: -1, dry_run: false, relay_active_level: 1, bank_state: 'disabled', bank_http_status: 0,
-        last_poll_age_s: -1, donor: '', wifi_connected: settings.wifi_connected, ap_active: settings.ap_active, ip: settings.ip }
+        last_poll_age_s: -1, donor: '', time_valid: true, local_time: '11.11.2026 16:30:00', daylight_saving: false, last_time_sync_age_s: 5, wifi_connected: settings.wifi_connected, ap_active: settings.ap_active, ip: settings.ip }
     };
     return route.fulfill({ json: values[url.pathname] || { ok: true } });
   });
   try {
     await page.goto('http://device.test/');
     await page.locator('#app').waitFor({ state: 'visible' });
+    assert.equal(await page.locator('#clock-time').textContent(), '11.11.2026 16:30:00');
+    assert.match(await page.locator('#clock-zone').textContent(), /CET.*UTC\+1/);
+    await page.evaluate(() => clockStatus({ time_valid: false, wifi_connected: false }));
+    assert.match(await page.locator('#clock-time').textContent(), /není synchronizovaný/);
+    await page.evaluate(() => clockStatus({ time_valid: true, local_time: '15.07.2026 14:00:00', daylight_saving: true, wifi_connected: false, last_time_sync_age_s: 300 }));
+    assert.match(await page.locator('#clock-zone').textContent(), /CEST.*UTC\+2/);
+    assert.match(await page.locator('#clock-detail').textContent(), /Hodiny běží/);
     assert.equal(await page.locator('#wifi-form').count(), 1, 'Wi-Fi needs its own form');
     assert.equal(await page.locator('#bank-form').count(), 1, 'Bank needs its own form');
     assert.equal(await page.locator('#access-form').count(), 1, 'Admin password needs its own form');

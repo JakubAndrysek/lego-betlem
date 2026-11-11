@@ -168,3 +168,18 @@ NODE_PATH="$(npm root -g)/@playwright/cli/node_modules" node tools/web_settings_
 
 Ověří izolované payloady Wi-Fi/banky/hesla, zachování jiných rozepsaných změn,
 skrytá pole režimů, opakování po chybě, potvrzení hesla a mobilní rozložení.
+
+## Čas zařízení
+
+Po připojení Wi-Fi ESP synchronizuje systémové UTC hodiny pomocí SNTP
+(`pool.ntp.org`). Místní čas používá `Europe/Prague`, pravidla CET/CEST
+s automatickým přepnutím poslední neděli v březnu a říjnu. Bankovní URL
+nadále používá UTC, časování relé monotónní hodiny.
+
+V přehledu webu je datum a čas skutečně načtený z ESP (obnova po 2 s),
+příznak letního/zimního času a stáří poslední úspěšné synchronizace.
+Po výpadku Wi-Fi hodiny běží dál; po vypnutí napájení je opět potřebná
+synchronizace. Do té doby web výslovně ukazuje čekání, nikoli neplatné datum.
+API `/api/status` přidává `time_valid`, `local_time`, `timezone`,
+`time_zone_abbreviation`, `daylight_saving`, `utc_offset_s` a
+`last_time_sync_age_s` (-1 před první synchronizací).

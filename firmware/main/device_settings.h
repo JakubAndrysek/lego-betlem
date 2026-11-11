@@ -28,3 +28,6 @@ struct DeviceNetworkStatus { bool connected,ap_active,wifi_configured,service_mo
 DeviceNetworkStatus device_network_status();
 // Temporarily enable authenticated service AP without erasing credentials.
 void device_request_service_ap();
+
+// Monotonic timestamp of last successful SNTP sync; -1 until the first sync.
+int64_t device_last_time_sync_ms();

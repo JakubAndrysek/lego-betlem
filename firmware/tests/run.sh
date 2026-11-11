@@ -29,3 +29,7 @@ if [ "$(uname)" = Darwin ]; then
     "$test_build/prepared-hmac"
     printf 'prepared_hmac: RFC 4231 and PBKDF2 compatibility passed\n'
 fi
+
+c++ -std=c++17 -Wall -Wextra -Werror -fsanitize=address,undefined -I main main/clock_core.cpp tests/clock_core_test.cpp -o "$test_build/clock"
+"$test_build/clock"
+printf 'clock_core: Prague winter/summer and both DST transitions passed\n'
