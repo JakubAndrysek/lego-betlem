@@ -2,9 +2,9 @@
 
 Konfigurace je v `firmware/wokwi.toml`, zapojení v `firmware/diagram.json`.
 Virtuální ESP32-S3-DevKitC-1 má 8 MB flash, žádnou PSRAM a jednu zelenou
-LED s 1k rezistorem na GPIO4 místo relé. Logický analyzátor sleduje GPIO4
-(D0) a rezervní GPIO5 (D1). Výchozí `RELAY_ACTIVE_LEVEL=1`: rozsvícená LED
-znamená zapnuté napájení původní jednotky. Mega se zde nesimuluje.
+LED s 1k rezistorem místo relé. Zapojení: GPIO14 → anoda LED, katoda → rezistor → GND.
+Odpovídá `RELAY_ACTIVE_LEVEL=1`: HIGH rozsvítí LED (sepnuté relé), LOW ji zhasne. Logický analyzátor sleduje GPIO14 (D0)
+a rezervní GPIO13 (D1), který zůstává LOW. Mega se zde nesimuluje.
 
 ## Nejdřív přelož firmware pro simulátor
 
@@ -42,8 +42,8 @@ existují; hodnotu tokenu nástroje nevypisují.
 ./tools/wokwi.sh test
 ```
 
-Scénář `boot.test.yaml` čeká na start HTTP serveru a ověřuje, že GPIO4 i GPIO5
-jsou při bootu neaktivní (LOW pro výchozí polaritu). `Guru Meditation` je chyba; samotný timeout není
+Scénář `boot.test.yaml` čeká na start HTTP serveru a ověřuje, že GPIO14 i GPIO13
+jsou při bootu neaktivní (LOW pro aktuální polaritu). `Guru Meditation` je chyba; samotný timeout není
 úspěch. Sériový záznam je v ignorované složce `firmware/wokwi-artifacts/`.
 
 Samostatný interaktivní CLI běh:
@@ -130,7 +130,7 @@ Mění pouze veřejnou simulaci: ruční běh 2 s, ukázka 2 s po intervalu 5 s,
 Stop a Resume, pak dar z místního mocku. Obnoví původní časy a nechá relé
 vypnuté s pozastavenou automatikou. Bez skutečného Fio tokenu.
 
-## Ověření reléové verze 2026-11-07
+## Historické ověření reléové verze 2026-11-07 (tehdejší GPIO4/5, HIGH)
 
 - ESP-IDF 6.0.2: běžný dry-run build i Wokwi build úspěšné.
 - Host ASan/UBSan: relay_core, bank_protocol, settings_core a PBKDF2 úspěšné.

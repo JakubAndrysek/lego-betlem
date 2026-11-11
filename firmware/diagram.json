@@ -20,7 +20,7 @@
       "left": 220,
       "attrs": {
         "color": "green",
-        "label": "Napajeni Mega GPIO4"
+        "label": "Napajeni Mega GPIO14 (HIGH = ON)"
       }
     },
     {
@@ -42,7 +42,7 @@
   ],
   "connections": [
     [
-      "esp:4",
+      "esp:14",
       "power:A",
       "green",
       []
@@ -60,13 +60,13 @@
       []
     ],
     [
-      "esp:4",
+      "esp:14",
       "relay:D0",
       "green",
       []
     ],
     [
-      "esp:5",
+      "esp:13",
       "relay:D1",
       "orange",
       []

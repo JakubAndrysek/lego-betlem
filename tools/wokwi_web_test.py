@@ -86,7 +86,7 @@ def main():
     assert code == 200
     code, status = request('/api/status')
     assert code == 200 and status['running'] and status['source'] == 'manual'
-    assert status['relay_pin'] == 4 and status['relay_active_level'] == 1
+    assert status['relay_pin'] == 14 and status['relay_active_level'] == 1
     assert not status['reserved_relay_on']
     code, _ = request('/api/config', 'PUT', test_config, csrf)
     assert code == 400, 'Configuration must not change while relay is on'
@@ -119,7 +119,7 @@ def main():
     test_config['demo_enabled'] = False
     code, _ = request('/api/config', 'PUT', test_config, csrf)
     assert code == 200
-    print('PASS: manual run, timed OFF, periodic demo, paused automation, GPIO5 reserved')
+    print('PASS: manual run, timed OFF, periodic demo, paused automation, GPIO13 reserved')
 
     # Force disabled bank mode before storing the disposable token: never call Fio.
     public_test_token = 'WokwiOnlyTestToken' + '0' * (64 - len('WokwiOnlyTestToken'))
