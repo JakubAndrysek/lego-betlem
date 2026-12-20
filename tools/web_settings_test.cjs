@@ -4,6 +4,15 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const { execFileSync } = require('node:child_process');
+const os = require('node:os');
+const fixtureDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'betlem-csp-'));
+let csp;
+try {
+  const output = path.join(fixtureDirectory, 'web_csp.h');
+  execFileSync('python3', [path.join(__dirname, 'web_csp.py'), '--source', path.join(__dirname, '../firmware/main/web/index.html'), '--output', output]);
+  csp = fs.readFileSync(output, 'utf8').match(/#define WEB_CSP "(.*)"/)[1];
+} finally { fs.rmSync(fixtureDirectory, { recursive: true, force: true }); }
 
 (async () => {
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
@@ -13,7 +22,7 @@ const { chromium } = require('playwright');
   let settings = { simulation_build: true, wifi_ssid: 'Public test Wi-Fi', wifi_open: false,
     wifi_password_set: true, ap_password_set: true, bank_mode: 'disabled', mock_url: '',
     bank_token_set: false, production_armed: false, wifi_connected: true, ap_active: false, ip: '192.0.2.10' };
-  const config = { version: 1, demo_enabled: false, demo_interval_s: 900, demo_duration_s: 20,
+  const config = { version: 2, operating_start_minute:960, operating_end_minute:0, demo_enabled: false, demo_minute: 15, demo_duration_s: 20,
     manual_duration_s: 120, donation_duration_s: 120, max_run_s: 900 };
   const lightPins = [4,5,6,7,8,9,10,11,1,2,12,15,16,17,18,21,38,47];
   const lights = {version:1,enabled:true,start_minute:960,end_minute:0,allowed_pins:lightPins,
@@ -21,9 +30,9 @@ const { chromium } = require('playwright');
   const writes = [];
   let failNext = false;
   let settingsReads = 0;
-  await page.route('http://device.test/**', async route => {
+  await page.route('https://device.test/**', async route => {
     const req = route.request(); const url = new URL(req.url());
-    if (url.pathname === '/') return route.fulfill({ contentType: 'text/html', body: fs.readFileSync(path.join(__dirname, '../firmware/main/web/index.html'), 'utf8') });
+    if (url.pathname === '/') return route.fulfill({ contentType: 'text/html', headers: { 'Content-Security-Policy': csp }, body: fs.readFileSync(path.join(__dirname, '../firmware/main/web/index.html'), 'utf8') });
     if (req.method() === 'PUT' && url.pathname === '/api/settings') {
       const data = req.postDataJSON(); writes.push(data);
       if (failNext) { failNext = false; return route.fulfill({ status: 500, body: 'test write error' }); }
@@ -44,7 +53,7 @@ const { chromium } = require('playwright');
     return route.fulfill({ json: values[url.pathname] || { ok: true } });
   });
   try {
-    await page.goto('http://device.test/');
+    await page.goto('https://device.test/');
     await page.locator('#app').waitFor({ state: 'visible' });
     assert.equal(await page.locator('#clock-time').textContent(), '11.11.2026 16:30:00');
     assert.match(await page.locator('#clock-zone').textContent(), /CET.*UTC\+1/);
@@ -105,7 +114,10 @@ const { chromium } = require('playwright');
     await page.locator('#save-access').click();
     await page.locator('#login-panel').waitFor({ state: 'visible' });
     assert.deepEqual(writes.at(-1), { new_admin_password: 'PublicTestOnly123' });
+    assert.equal(await page.locator('#ap-url').textContent(), 'https://192.168.4.1');
+    await page.evaluate(() => { const script = document.createElement('script'); script.textContent = 'window.untrustedInlineExecuted=true'; document.body.append(script); });
+    assert.equal(await page.evaluate(() => window.untrustedInlineExecuted), undefined, 'CSP must block an unhashed injected script');
     assert.deepEqual(errors, []);
-    console.log('PASS: independent settings saves, draft preservation, mode fields, failed-save retry, password confirmation, mobile layout');
+    console.log('PASS: independent settings saves, draft preservation, mode fields, failed-save retry, password confirmation, mobile layout, HTTPS links and generated CSP');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

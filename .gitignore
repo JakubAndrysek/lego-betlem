@@ -5,3 +5,32 @@ __pycache__/
 .env
 .env.*
 !.env.example
+
+# Private generated provisioning/TLS material, at any build location.
+provisioning_secret.h
+tls_private_key.h
+tls_credentials.h
+private-tls/
+tls-private/
+private_tls/
+*.key
+*.p12
+*.pfx
+# ESP application outputs; historical AVR .bin backups remain intentional.
+*.elf
+*.o
+*.a
+*.map
+*.bin
+*.uf2
+!legacy/backups/2026-11-05-mega2560/original-eeprom.bin
+!legacy/backups/2026-11-05-mega2560/original-flash.bin
+sdkconfig*
+!sdkconfig.defaults
+build-*/
+web_tls_key.pem
+web_tls_cert.pem
+CMakeFiles/
+CMakeCache.txt
+compile_commands.json
+build.ninja

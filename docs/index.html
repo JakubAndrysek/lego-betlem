@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="LEGO Betlém is a moving nativity display with local web controls, scheduled performances, lighting and donation-triggered runs.">
+  <title>LEGO Betlém | Project & operator guide</title>
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header wrap">
+    <a class="brand" href="./" aria-current="page"><span class="star" aria-hidden="true">✦</span> LEGO Betlém</a>
+    <nav aria-label="Main"><a href="spravce.html" lang="cs">Příručka správce</a><a href="https://github.com/JakubAndrysek/lego-betlem">GitHub ↗</a></nav>
+  </header>
+  <main id="main" class="wrap">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">A moving LEGO nativity</p>
+        <h1>LEGO Betlém</h1>
+        <p class="lead">An animated nativity display with timed performances, independent lighting and donation-triggered runs.</p>
+        <div class="actions">
+          <a class="button" href="spravce.html" lang="cs">Otevřít příručku správce <span aria-hidden="true">→</span></a>
+          <a class="quiet" href="spravce.html#potize" lang="cs">Rychlá diagnostika</a>
+        </div>
+      </div>
+      <figure>
+        <img src="images/14_drzak_uchyceni2.jpg" width="917" height="765" alt="The original motor mounted in a white bracket on a LEGO base.">
+        <figcaption>From the original build · one of the motor mounts</figcaption>
+      </figure>
+    </section>
+    <section class="features" aria-labelledby="features-title">
+      <h2 id="features-title">How it works</h2>
+      <div class="cards">
+        <article><h3>Motion</h3><p>An ESP32-S3 switches power to the original Arduino Mega. The Mega runs the motor sequences.</p></article>
+        <article><h3>Lighting</h3><p>Up to 18 lighting channels follow their own daily schedule, with individual effects and previews.</p></article>
+        <article><h3>Donations</h3><p>During operating hours, incoming payments detected through the Fio API can trigger a timed performance.</p></article>
+      </div>
+      <p class="note">Operators use the controller’s local web interface. This site contains the project overview and operator documentation.</p>
+    </section>
+  </main>
+  <footer class="wrap site-footer"><span>LEGO Betlém</span><a href="spravce.html#faq" lang="cs">FAQ pro správce →</a></footer>
+</body>
+</html>

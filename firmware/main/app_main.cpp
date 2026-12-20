@@ -1,3 +1,5 @@
+#include "safe_json.h"
+#include "web_transport.h"
 #include "relay_core.h"
 #include "lighting_service.h"
 #include "clock_core.h"
@@ -46,8 +48,19 @@ static esp_err_t save_blob(const char *key,const void *data,size_t size){
 static void load_storage(){
     config=RelayConfig{};nvs_handle_t h;
     if(nvs_open("relay",NVS_READONLY,&h)==ESP_OK){
-        RelayConfig c{};size_t n=sizeof(c);
-        if(nvs_get_blob(h,"config",&c,&n)==ESP_OK&&n==sizeof(c)&&valid_relay_config(c))config=c;
+        size_t n=0;
+        if(nvs_get_blob(h,"config",nullptr,&n)==ESP_OK){
+            if(n==sizeof(RelayConfig)){
+                RelayConfig c{};
+                if(nvs_get_blob(h,"config",&c,&n)==ESP_OK&&valid_relay_config(c))config=c;
+            }else if(n==sizeof(LegacyRelayConfig)){
+                LegacyRelayConfig old{};
+                if(nvs_get_blob(h,"config",&old,&n)==ESP_OK&&valid_legacy_relay_config(old)){
+                    config=migrate_relay_config(old);
+                    ESP_LOGW(TAG,"Relay times migrated; review and enable the new hourly schedule in the web UI");
+                }
+            }
+        }
         nvs_close(h);
     }
     engine.configure(config,now_ms());
@@ -69,9 +82,10 @@ static void apply_outputs(){
     ESP_ERROR_CHECK(gpio_set_level(gpio_num_t(RESERVED_RELAY_PIN),RELAY_INACTIVE_LEVEL));
 #endif
 }
+static RelayClock current_relay_clock(){return relay_clock(std::time(nullptr),device_last_time_sync_ms()>=0);}
 static void relay_task(void*){
     TickType_t last=xTaskGetTickCount();
-    while(true){ {Guard g;engine.tick(config,now_ms());apply_outputs();} vTaskDelayUntil(&last,pdMS_TO_TICKS(20)); }
+    while(true){ {Guard g;engine.tick(config,now_ms(),current_relay_clock());apply_outputs();} vTaskDelayUntil(&last,pdMS_TO_TICKS(20)); }
 }
 static void board_task(void*){
     BootHold button;
@@ -91,7 +105,9 @@ static cJSON *config_json(){
     cJSON *root=cJSON_CreateObject();Guard g;
     cJSON_AddNumberToObject(root,"version",config.version);
     cJSON_AddBoolToObject(root,"demo_enabled",config.demo_enabled);
-    cJSON_AddNumberToObject(root,"demo_interval_s",config.demo_interval_s);
+    cJSON_AddNumberToObject(root,"demo_minute",config.demo_minute);
+    cJSON_AddNumberToObject(root,"operating_start_minute",config.operating_start_minute);
+    cJSON_AddNumberToObject(root,"operating_end_minute",config.operating_end_minute);
     cJSON_AddNumberToObject(root,"demo_duration_s",config.demo_duration_s);
     cJSON_AddNumberToObject(root,"manual_duration_s",config.manual_duration_s);
     cJSON_AddNumberToObject(root,"donation_duration_s",config.donation_duration_s);
@@ -108,7 +124,7 @@ static cJSON *read_json(httpd_req_t *r){
     if(r->content_len<=0||r->content_len>12000)return nullptr;
     std::string data(r->content_len,'\0');int got=0;
     while(got<r->content_len){int n=httpd_req_recv(r,&data[got],r->content_len-got);if(n<=0)return nullptr;got+=n;}
-    return cJSON_ParseWithLength(data.c_str(),data.size());
+    return safe_json_parse(data.data(),data.size(),12000);
 }
 static bool integer(cJSON *obj,const char *key,int min,int max,int &out){
     cJSON *v=cJSON_GetObjectItemCaseSensitive(obj,key);
@@ -116,10 +132,12 @@ static bool integer(cJSON *obj,const char *key,int min,int max,int &out){
     out=int(v->valuedouble);return true;
 }
 static bool parse_config(cJSON *root,RelayConfig &c){
-    int version=0;if(!integer(root,"version",1,1,version))return false;c.version=version;
+    int version=0;if(!integer(root,"version",2,2,version))return false;c.version=version;
     auto *enabled=cJSON_GetObjectItemCaseSensitive(root,"demo_enabled");if(!cJSON_IsBool(enabled))return false;
     c.demo_enabled=cJSON_IsTrue(enabled);
-    return integer(root,"demo_interval_s",1,86400,c.demo_interval_s)&&
+    return integer(root,"demo_minute",0,59,c.demo_minute)&&
+        integer(root,"operating_start_minute",0,1439,c.operating_start_minute)&&
+        integer(root,"operating_end_minute",0,1439,c.operating_end_minute)&&
         integer(root,"max_run_s",1,3600,c.max_run_s)&&
         integer(root,"demo_duration_s",1,c.max_run_s,c.demo_duration_s)&&
         integer(root,"manual_duration_s",1,c.max_run_s,c.manual_duration_s)&&
@@ -140,13 +158,15 @@ static esp_err_t put_config(httpd_req_t *r){
 static esp_err_t get_status(httpd_req_t *r){
     if(!device_authorized(r,false))return ESP_OK;
     cJSON *j=cJSON_CreateObject();
-    {Guard g;
+    RelayConfig status_config;bool paused;int64_t consumed_hour;
+    const auto relay_time=current_relay_clock();
+    {Guard g;status_config=config;paused=engine.automation_paused;consumed_hour=engine.consumed_demo_hour();
     cJSON_AddBoolToObject(j,"running",engine.relay_on);cJSON_AddBoolToObject(j,"automation_paused",engine.automation_paused);
     cJSON_AddStringToObject(j,"source",run_source_name(engine.source));
     cJSON_AddNumberToObject(j,"relay_pin",MEGA_RELAY_PIN);
     cJSON_AddNumberToObject(j,"relay_active_level",RELAY_ACTIVE_LEVEL);
     cJSON_AddBoolToObject(j,"reserved_relay_on",false);
-    cJSON_AddNumberToObject(j,"next_demo_s",config.demo_enabled&&!engine.automation_paused?std::max<int64_t>(0,(engine.next_demo_ms-now_ms()+999)/1000):-1);
+    cJSON_AddBoolToObject(j,"preview_active",engine.relay_on&&engine.source==RunSource::Preview);
 #ifdef CONFIG_BETLEM_DRIVE_OUTPUTS
     cJSON_AddBoolToObject(j,"dry_run",false);
 #else
@@ -158,11 +178,15 @@ static esp_err_t get_status(httpd_req_t *r){
     char id[24];std::snprintf(id,sizeof(id),"%llu",(unsigned long long)last_id);
     cJSON_AddStringToObject(j,"last_transaction_id",id);cJSON_AddStringToObject(j,"donor",donor);cJSON_AddStringToObject(j,"message",message);
     }
+    cJSON_AddNumberToObject(j,"next_demo_s",paused?-1:next_relay_demo_s(status_config,relay_time,consumed_hour));
+    cJSON_AddBoolToObject(j,"operating_active",relay_operating_active(status_config,relay_time));
     // Read network state after releasing the relay lock (settings -> relay is
     // the bank task's lock order). Polling must never touch editable form data.
     const auto network=device_network_status();
     cJSON_AddBoolToObject(j,"wifi_connected",network.connected);
     cJSON_AddBoolToObject(j,"ap_active",network.ap_active);
+    cJSON_AddNumberToObject(j,"ap_remaining_s",network.ap_remaining_s);
+    cJSON_AddBoolToObject(j,"ap_client_connected",network.ap_client_connected);
     cJSON_AddStringToObject(j,"ip",network.ip.c_str());
     const int64_t last_sync=device_last_time_sync_ms();
     const auto clock=prague_clock(std::time(nullptr),last_sync>=0);
@@ -188,6 +212,19 @@ static esp_err_t run(httpd_req_t *r){
     if(!ok)return httpd_resp_send_err(r,HTTPD_400_BAD_REQUEST,"invalid duration_s");
     httpd_resp_set_type(r,"application/json");return httpd_resp_sendstr(r,"{\"ok\":true}");
 }
+static esp_err_t preview(httpd_req_t *r){
+    if(!device_authorized(r,true))return ESP_OK;
+    cJSON *j=read_json(r);bool valid=false,busy=false,ok=false;
+    {Guard g;int seconds=0;
+        valid=j&&integer(j,"duration_s",1,config.max_run_s,seconds);busy=engine.relay_on;
+        if(valid&&!busy)ok=engine.preview(config,seconds,now_ms());
+        if(ok)apply_outputs();
+    }
+    cJSON_Delete(j);
+    if(valid&&busy){httpd_resp_set_status(r,"409 Conflict");return httpd_resp_sendstr(r,"stop relay before preview");}
+    if(!ok)return httpd_resp_send_err(r,HTTPD_400_BAD_REQUEST,"stop relay first; duration_s must fit the saved safety maximum");
+    httpd_resp_set_type(r,"application/json");return httpd_resp_sendstr(r,"{\"ok\":true}");
+}
 static esp_err_t stop(httpd_req_t *r){
     if(!device_authorized(r,true))return ESP_OK;
     {Guard g;engine.stop();apply_outputs();}
@@ -200,19 +237,19 @@ static esp_err_t resume(httpd_req_t *r){
 }
 extern const unsigned char index_start[] asm("_binary_index_html_start");
 extern const unsigned char index_end[] asm("_binary_index_html_end");
-static esp_err_t index_page(httpd_req_t *r){httpd_resp_set_type(r,"text/html; charset=utf-8");return httpd_resp_send(r,(const char*)index_start,index_end-index_start-1);}
+static esp_err_t index_page(httpd_req_t *r){web_security_headers(r);httpd_resp_set_type(r,"text/html; charset=utf-8");return httpd_resp_send(r,(const char*)index_start,index_end-index_start-1);}
 static void start_web(){
-    httpd_handle_t server=nullptr;httpd_config_t opts=HTTPD_DEFAULT_CONFIG();opts.stack_size=8192;opts.max_uri_handlers=16;opts.lru_purge_enable=true;
+    httpd_handle_t server=nullptr;httpd_config_t opts=HTTPD_DEFAULT_CONFIG();opts.stack_size=8192;opts.max_uri_handlers=20;opts.lru_purge_enable=true;
     // Browser headers include localhost cookies shared with other local apps.
     opts.max_req_hdr_len=8192;
-    ESP_ERROR_CHECK(httpd_start(&server,&opts));
+    ESP_ERROR_CHECK(web_start_server(&server,opts));
     const httpd_uri_t routes[]={
         {"/",HTTP_GET,index_page,nullptr},{"/api/config",HTTP_GET,get_config,nullptr},{"/api/config",HTTP_PUT,put_config,nullptr},
-        {"/api/status",HTTP_GET,get_status,nullptr},{"/api/run",HTTP_POST,run,nullptr},{"/api/stop",HTTP_POST,stop,nullptr},{"/api/resume",HTTP_POST,resume,nullptr}};
+        {"/api/status",HTTP_GET,get_status,nullptr},{"/api/run",HTTP_POST,run,nullptr},{"/api/preview",HTTP_POST,preview,nullptr},{"/api/stop",HTTP_POST,stop,nullptr},{"/api/resume",HTTP_POST,resume,nullptr}};
     for(const auto &route:routes)ESP_ERROR_CHECK(httpd_register_uri_handler(server,&route));
     device_settings_register_routes(server);
     lighting_register_routes(server);
-    ESP_LOGI(TAG,"Web server ready");
+    ESP_LOGI(TAG,"Web server ready (%s)",web_scheme());
 }
 struct BankResponse { std::string body; bool overflow=false; };
 static esp_err_t receive_bank(esp_http_client_event_t *e){
@@ -228,6 +265,8 @@ static void bank_task(void*){
         DeviceSettings settings=device_settings_snapshot();
         if(settings.bank_mode==BankMode::Disabled){bank_state("disabled");vTaskDelay(pdMS_TO_TICKS(1000));continue;}
         if(!device_wifi_connected()){bank_state("waiting_wifi");vTaskDelay(pdMS_TO_TICKS(1000));continue;}
+        // Don't consume payments before we know which operating window applies.
+        if(!current_relay_clock().valid){bank_state("waiting_clock");vTaskDelay(pdMS_TO_TICKS(1000));continue;}
         const bool production=settings.bank_mode==BankMode::Production;
         std::string url=settings.mock_url;
         if(production){
@@ -269,7 +308,7 @@ static void bank_task(void*){
                     bool applied=device_bank_apply_if_current(settings.bank_epoch,[&](){Guard g;last_id=d.id;
                         if(d.amount>0){
                             std::snprintf(donor,sizeof(donor),"%s",d.donor.c_str());std::snprintf(message,sizeof(message),"%s",d.message.c_str());
-                            engine.donation(config,now_ms());apply_outputs();
+                            engine.donation(config,now_ms(),current_relay_clock());apply_outputs();
                         }
                     });
                     if(!applied){saved=false;break;}

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Provozní příručka LEGO Betlému. Připojení, nastavení, zkoušky, řešení potíží a FAQ.">
+  <title>Příručka správce | LEGO Betlém</title>
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+  <a class="skip" href="#main">Přeskočit na obsah</a>
+  <header class="site-header wrap">
+    <a class="brand" href="./" lang="en"><span class="star" aria-hidden="true">✦</span> LEGO Betlém</a>
+    <nav aria-label="Hlavní navigace"><a href="./" lang="en">English overview</a><a href="#potize">Rychlá diagnostika</a></nav>
+  </header>
+  <main id="main" class="wrap">
+    <header class="guide-intro">
+      <h1>Příručka správce</h1>
+      <p class="lead">Jak Betlém připojit, vyzkoušet a zjistit, proč se nespustil.</p>
+    </header>
+    <div class="guide-layout">
+      <nav class="toc" aria-label="Obsah příručky">
+        <strong>Obsah</strong>
+        <ul>
+          <li><a href="#pripojeni">Připojení a Wi-Fi</a></li>
+          <li><a href="#nastaveni">Provoz a osvětlení</a></li>
+          <li><a href="#fio">Platby Fio</a></li>
+          <li><a href="#zkouska">Zkoušky funkcí</a></li>
+          <li><a href="#potize">Řešení potíží</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="guide-content">
+        <section id="pripojeni">
+          <h2>Připojení a Wi-Fi</h2>
+          <ol>
+            <li>Pokud znáš IP Betlému, připoj se do stejné místní sítě a otevři administrační web na této IP přes HTTPS.</li>
+            <li>Pokud IP neznáš nebo měníš síť, na <strong>běžící</strong> desce podrž <strong>BOOT 3 sekundy</strong> a pusť. Připoj telefon k <strong>Betlem-AP</strong> a otevři <a href="https://192.168.4.1/">https://192.168.4.1</a>. Pokud telefon hlásí síť bez internetu, zůstaň připojený.</li>
+            <li>Přihlas se heslem správce. V bloku <strong>Wi-Fi</strong> zadej název sítě a heslo pro <strong>2,4 GHz</strong> a vyber <strong>Uložit Wi-Fi</strong>. Prázdné pole ponechá stávající heslo. Pro jinou síť vyplň její heslo.</li>
+            <li>Po připojení si v bloku Wi-Fi poznamenej novou IP a přepni telefon zpět do místní sítě. Pokud telefon přepne sám dřív, vrať se k Betlem-AP. Po stabilním připojení zůstává AP nejméně <strong>15 minut</strong> a vypnutí se odloží, pokud je k němu připojený klient.</li>
+          </ol>
+          <p>Heslo servisní sítě, heslo správce a heslo místní Wi-Fi může správce měnit samostatně. Při prvním nastavení mohou být hesla Betlem-AP a administrace stejná. Aktuální přístupové údaje a certifikát místní certifikační autority (CA) si vyžádej od vlastníka zařízení.</p>
+          <p class="note"><strong>Varování certifikátu.</strong> Použij adresu, která je v certifikátu zařízení, a v telefonu nebo počítači nastav důvěru k místní CA předané vlastníkem. Pokud se IP změnila a certifikát ji nepokrývá, použij servisní AP a předej novou IP technickému správci.</p>
+        </section>
+
+        <section id="nastaveni">
+          <h2>Provoz a osvětlení</h2>
+          <h3>Časy spínání</h3>
+          <p>Vyber denní provozní dobu Betlému v pražském čase. Stejný začátek a konec znamená provoz celý den. Okno může pokračovat přes půlnoc. V provozní době mohou spouštět relé hodinová automatika a platby. Ruční běh a zkoušky lze spustit kdykoli.</p>
+          <p>Zapni <strong>Hodinovou automatiku</strong>, vyber minutu <strong>0–59</strong> a délku v <strong>sekundách</strong>. Příklad pro provoz <strong>16:00–23:00</strong>, minutu <strong>15</strong> a délku <strong>120 s</strong> znamená běh v 16:15, 17:15 a dále až do 22:15. Pokud Betlém v danou minutu už běží, další hodinové spuštění se přeskočí. Pro uložení časů musí být relé vypnuté.</p>
+          <h3>Osvětlení</h3>
+          <p>Světla mají vlastní denní rozvrh. V bloku <strong>Osvětlení</strong> vyber kanál a nastav jeho GPIO, jas, efekt a případné zpoždění nebo plynulý náběh. Po uložení můžeš vyzkoušet jeden kanál nebo všechna zapnutá světla. Úprava světel nevyžaduje spuštění motorů.</p>
+        </section>
+
+        <section id="fio">
+          <h2>Platby Fio</h2>
+          <ol>
+            <li>V bloku <strong>Fio banka</strong> zvol <strong>Skutečný účet · Fio</strong>.</li>
+            <li>Pro první nastavení vlož token s právem číst pohyby. Potvrď zapnutí skutečné banky a nastavení ulož v tomto bloku.</li>
+            <li>Počkej na výsledek další kontroly. Bankovní dotazy mají minimální odstup 35 sekund. První úspěšná kontrola nové konfigurace tokenu uloží výchozí stav účtu. Při ověřování sepnutí použij až novou platbu po této kontrole a během provozní doby.</li>
+          </ol>
+          <p><strong>Uložený token se v poli nezobrazuje.</strong> Hledej text „Token je uložený. Prázdné pole ho ponechá.“ Token zadávej jen v lokální administraci Betlému.</p>
+          <p>Pro zkoušku toku bez skutečného převodu slouží režim <strong>Testování · Python mock</strong> s testovacím serverem dostupným z místní sítě. Tlačítko zkoušky u banky ověřuje délku běhu relé. Stav bankovního spojení sleduj samostatně v přehledu Fio.</p>
+        </section>
+
+        <section id="zkouska">
+          <h2>Zkoušky funkcí</h2>
+          <ol>
+            <li><strong>Čas a síť.</strong> V Přehledu porovnej hodiny zařízení se svým telefonem. V bloku Wi-Fi ověř, že má zařízení místní IP. Tlačítko <strong>Ověřit připojení</strong> obnoví aktuální stav.</li>
+            <li><strong>Relé a motory.</strong> V Časech spínání použij <strong>Vyzkoušet ruční dobu</strong>. Zvol dobu, během které stačí Mega naběhnout a motory dokončit svůj počáteční odpočet. Během zkoušky zkontroluj stav na webu a displej Mega.</li>
+            <li><strong>Délka hodinového běhu a odměny.</strong> Tlačítka <strong>Vyzkoušet hodinovou dobu</strong> a <strong>Vyzkoušet dobu za platbu</strong> spustí zadanou délku ihned bez uložení. Platí uložený maximální čas.</li>
+            <li><strong>Světla.</strong> Ulož nastavení světel a spusť náhled jednotlivého kanálu nebo všech zapnutých světel na 10 s.</li>
+          </ol>
+          <p class="note">Tlačítko <strong>Vypnout a pozastavit</strong> vypne relé a pozastaví hodinovou automatiku i sepnutí za platby. Po zkoušce zkontroluj stav automatiky a podle potřeby klikni na <strong>Obnovit automatiku</strong>.</p>
+        </section>
+
+        <section id="potize">
+          <h2>Řešení potíží</h2>
+          <p>Pokud to jde, před restartem si poznamenej čas události a ulož snímek Přehledu, stavu Fio nebo nastavených časů. Přihlašovací údaje a token na snímek nepatří.</p>
+          <details open>
+            <summary>Betlém se nespustil v nastavený čas</summary>
+            <p>Zkontroluj aktuální čas zařízení, zapnutou hodinovou automatiku, stav pozastavení a odpočet do dalšího spuštění. Vybraná minuta musí ležet uvnitř alespoň jedné hodiny provozního okna. Například při okně 16:15–17:00 a minutě 00 není žádný termín. Po přechodu ze staršího sekundového intervalu je potřeba hodinovou automatiku znovu zapnout.</p>
+          </details>
+          <details>
+            <summary>Po restartu se čas nesynchronizuje</summary>
+            <p>Ověř připojení k místní Wi-Fi a dostupnost internetu pro časový server. Odpojení Wi-Fi za běhu už nastavený čas nevynuluje. Po restartu čeká hodinový plán Betlému, plán světel a kontrola plateb na novou synchronizaci. Mezitím lze použít ruční zkoušku relé.</p>
+          </details>
+          <details>
+            <summary>Fio hlásí „Server není dostupný“ a současně HTTP 200</summary>
+            <p>Zařízení dostalo HTTP stav 200, ale příjem odpovědi mohl selhat nebo její velikost mohla překročit limit firmwaru 32 KiB. Zkontroluj text pod polem tokenu. Pokud web potvrzuje uložený token, ponech ho a předej technickému správci snímek stavu a čas chyby. Z této hlášky samotné příčinu nerozliší.</p>
+          </details>
+          <details>
+            <summary>Fio funguje, ale platba Betlém nespustila</summary>
+            <p>Ověř, že šlo o novou příchozí platbu po první úspěšné kontrole účtu. Automatika musí být odblokovaná a zpracování platby musí proběhnout v provozní době. Platba zpracovaná mimo tuto dobu se zaznamená bez odloženého spuštění. Samostatnou zkouškou ověř délku běhu a relé.</p>
+          </details>
+          <details>
+            <summary>Web se neotevře nebo zobrazuje starou IP</summary>
+            <p>Otevři servisní AP tlačítkem BOOT podle <a href="#pripojeni">postupu připojení</a>. Pak zkontroluj IP v bloku Wi-Fi. Problém po změně hesla sítě ověř opětovným zadáním správného hesla. Pokud se stránka otevře na nové IP s varováním certifikátu, předej vlastníkovi tuto adresu.</p>
+          </details>
+          <details>
+            <summary>Web ukazuje běh, ale motory stojí</summary>
+            <p>Pokud se nerozsvítí ani displej Mega, zaznamenej stav relé a předávej závadu jako problém napájení nebo relé. Pokud Mega nastartuje, nech doběhnout jeho odpočet. Při delším čekání bez pohybu si poznamenej stav na LCD a předej správci motorové části. Ten může vyčíst EEPROM a porovnat ji se zálohou.</p>
+          </details>
+        </section>
+
+        <section id="faq">
+          <h2>FAQ</h2>
+          <details><summary>Zmizel token, když je pole prázdné?</summary><p>Rozhoduje údaj pod polem. „Token je uložený“ potvrzuje, že jeho hodnota je v zařízení. Prázdné pole ji při uložení ponechá. Odstranění má vlastní volbu.</p></details>
+          <details><summary>Jak poznám stav podle RGB LED?</summary><ul class="led-legend"><li>Žlutá bliká při prvním nastavení nebo vyvolaném servisním režimu.</li><li>Modrá bliká při hledání uložené Wi-Fi.</li><li>Zelená svítí po připojení k Wi-Fi, když relé stojí.</li><li>Fialová svítí při zapnutém relé. Stav banky zjistíš na webu.</li></ul></details>
+          <details><summary>Proč po vypnutí světel ještě běží Betlém?</summary><p>Osvětlení má vlastní denní okno. Provoz motorové části určuje blok Časy spínání. Ruční spuštění může pokračovat i mimo provozní dobu.</p></details>
+          <details><summary>Jsou motorové časy a token uložené ve stejné paměti?</summary><p>Motorové sekvence ukládá Arduino Mega do své EEPROM. Wi-Fi, token, provozní plán a nastavení světel ukládá ESP32 do své interní flash. Pokud se nastavení vrátí na výchozí, poznamenej si, která část se změnila, a předej to správci před jakýmkoli mazáním paměti.</p></details>
+          <details><summary>Jak obnovím zapomenuté heslo?</summary><p>Kontaktuj vlastníka zařízení. Podržením BOOT pouze otevřeš servisní Wi-Fi. Přístup do administrace stále vyžaduje platné heslo správce.</p></details>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="wrap site-footer"><a href="./" lang="en">← English project overview</a><a href="#main">Nahoru ↑</a></footer>
+</body>
+</html>

@@ -1,8 +1,12 @@
 # První spuštění ESP32, změna Wi-Fi a testovací platby
 
 Aktuální varianta s původním Mega a relé GPIO14. ESP32-S3 má trvalé napájení
-před relé. GPIO13 zůstává vypnuté. RGB LED je na GPIO148, BOOT na GPIO0.
+před relé. GPIO13 zůstává vypnuté. RGB LED je na GPIO48, BOOT na GPIO0.
 Do Mega se nic nenahrává.
+
+Fyzický profil nyní používá HTTPS. Před předáním zařízení připrav na klientovi
+[důvěru certifikátu](#https-a-certifikát). Starší HTTP firmware se tímto návodem
+sám neaktualizuje; veřejný Wokwi profil používá HTTP.
 
 ## Připojení k právě nahrané desce
 
@@ -14,7 +18,7 @@ Do Mega se nic nenahrává.
    Žádný sériový port ani Arduino IDE nejsou potřeba. Pokud později změníš
    heslo AP nebo správce na webu, použij příslušné nové heslo.
 3. Systém může upozornit, že tato Wi-Fi nemá internet. Zůstaň připojený.
-   V prohlížeči otevři přesně **http://192.168.4.1** a přihlas se.
+   V prohlížeči otevři přesně **https://192.168.4.1** a přihlas se.
    Není implementované automatické přesměrování captive portálu.
 4. V bloku **Wi-Fi** zadej název místní **2,4GHz Wi-Fi**, heslo a ulož.
    ESP32-S3 se nepřipojuje do sítě dostupné pouze v pásmu 5 GHz.
@@ -22,9 +26,13 @@ Do Mega se nic nenahrává.
    bloku; heslo správce se mění samostatně v bloku **Heslo správce**.
 5. Po připojení svítí LED zeleně. Vrať mobil/počítač do místní Wi-Fi.
    IP desky najdeš v DHCP seznamu routeru nebo na sériovém portu v řádku
-   `Web: http://...`. Na této IP je tentýž web. Pokud jsi ještě na AP, blok
-   Wi-Fi ukazuje IP připojené desky. AP se po 30 s stabilního připojení
-   vypíná, pokud nebylo dočasně vynucené tlačítkem BOOT.
+   `Web: https://...`. Na této IP je tentýž web. Pokud jsi ještě na AP, blok
+   Wi-Fi ukazuje IP připojené desky. AP zůstává nejméně 15 minut po stabilním připojení.
+   Uložení Wi-Fi/AP nebo příchod/odchod AP klienta obnoví ochrannou lhůtu.
+   Dokud je zjištěný připojený AP klient, automatické vypnutí se odkládá.
+   Web ukazuje zbývající čas a IP odkaz se otevírá do nové karty.
+   Pokud telefon sám přepne do obvyklé Wi-Fi, můžeš se vrátit na Betlem-AP
+   a IP přečíst. Při dotazu telefonu zvol zůstat v síti bez internetu.
 
 Při chybném hesle nebo nedostupné síti zůstane/znovu vznikne Betlem-AP.
 Prázdné pole hesla znamená ponechat uložené heslo. Pro novou síť s jiným
@@ -49,9 +57,9 @@ povolen. Skutečné sepnutí kontaktu závisí také na správném
 
 - Pokud původní Wi-Fi není dostupná, ESP při startu otevře Betlem-AP; po
   pozdějším výpadku jej obnoví přibližně po 25 s. Připoj se k AP a na
-  http://192.168.4.1 změň SSID a heslo. Heslo AP a správce zůstává původní.
+  https://192.168.4.1 změň SSID a heslo. Heslo AP a správce zůstává původní.
 - AP můžeš otevřít také ručně: **na již běžící desce podrž BOOT alespoň 3 s
-  a pusť**. Servisní režim ponechá AP dostupné 10 minut i při připojené Wi-Fi.
+  a pusť**. Servisní režim ponechá AP dostupné 15 minut i při připojené Wi-Fi.
   Další samostatné podržení dobu obnoví. Nepřeruší právě běžící relé.
 - BOOT nemaže Wi-Fi, bankovní token ani hesla a neobchází přihlášení.
   Pro změnu sítě stále potřebuješ heslo AP a správce.
@@ -59,8 +67,34 @@ povolen. Skutečné sepnutí kontaktu závisí také na správném
   nejdřív nech desku normálně naběhnout, teprve potom drž BOOT.
 - Zapomenuté heslo správce nemá v této verzi tlačítkový reset. Zachovej si
   přihlašovací údaje. Stejný firmware zachová webem změněná hesla.
-  Změna výchozího hesla v `.env` a nové sestavení vědomě nastaví nové heslo
-  AP i správce, ostatní síťová/bankovní nastavení zůstanou zachovaná.
+  Změna `.env` a nový build uložené heslo neresetují. Počáteční heslo se
+  používá jen při prvním vytvoření nastavení; nemaž NVS kvůli změně hesla.
+
+## Hodinový plán Betlému a zkoušky
+
+V „Časy spínání“ nastav vlastní provozní dobu Betlému, například 16:00–23:00.
+Tato doba nijak nemění denní rozvrh osvětlení. Provozní doba platí pro
+hodinovou automatiku i běhy za platbu; ruční běh a zkouška fungují i mimo ni.
+Stejný čas od/do znamená celý den, např. 22:00–02:00 funguje přes půlnoc.
+Čas je Praha s automatickým letním/zimním časem.
+
+Zaškrtni „Hodinová automatika“, nastav minutu hodiny 0–59 a délku v sekundách.
+Příklad: minuta 15, délka 120 s → v 16:15, 17:15, … běh dvě minuty.
+Zameškané a obsazené sloty se nepřehrají později; po restartu se nespouští
+okamžitá náhradní ukázka. Na konci provozní doby se automatický/placený běh
+ukončí. Platba zpracovaná mimo tuto dobu se zaznamená bez odloženého běhu.
+
+„Vyzkoušet ruční/hodinovou dobu/dobu za platbu“ použije právě rozepsanou délku
+bez uložení. Bezpečnostní maximum bere z uložené konfigurace. Zkouška nemění
+pozastavení automatiky a sama po nastaveném čase skončí; ihned ji ukončí
+„Vypnout a pozastavit“. Tlačítko zkoušky u Fio je jen test délky relé, nikoliv
+simulace odpovědi banky. Celý tok plateb ověř pomocí Python mock serveru níže.
+U osvětlení zůstávají zkoušky každého kanálu i všech uložených světel na 10 s.
+„Ověřit připojení“ u Wi-Fi pouze znovu přečte aktuální stav, rozepsané heslo
+neukládá. Heslo správce se zkouší normálním přihlášením.
+
+Po migraci ze starého sekundového intervalu jsou zachovány délky, ale hodinová
+automatika je vypnutá, dokud nový plán výslovně nenastavíš a nezapneš.
 
 ## Samostatné ukládání nastavení
 
@@ -156,7 +190,7 @@ V lokálním `.env` vyplň `BETLEM_SETUP_PASSWORD` vlastním heslem 12–63
 znaků ASCII; pro mezeru nebo speciální znaky použij uvozovky jako v JSON.
 Soubor se neprovádí jako shell a nepodporuje dosazování proměnných.
 Skutečnou hodnotu neposílej do issue/commitu. Kamarádovi předáš pouze zařízení,
-heslo a kroky 1–5 tohoto návodu.
+heslo, veřejný certifikát CA a kroky 1–5 tohoto návodu.
 
 `.env` je ignorovaný Gitem, `.env.example` obsahuje jen prázdnou šablonu.
 Build vytvoří soukromou hlavičku jen v ignorovaném build adresáři. Heslo
@@ -166,10 +200,53 @@ Wokwi `.env` nečte a obsahuje pouze veřejné simulační heslo.
 
 Pevné heslo je podle zadání součástí výsledného firmware BIN/ELF, proto ani
 soukromé build artefakty neposílej do Gitu. Na nové desce inicializuje AP a
-správce; stejné heslo při aktualizaci respektuje pozdější změny přes web.
-Pokud hodnotu `.env` změníš a firmware znovu nahraješ, nastaví se nové heslo
-AP i správce a zneplatní původní přihlášení po restartu. Wi-Fi, token a platby
-se nemažou. Při pouhé změně Wi-Fi se `.env` ani firmware nemění.
+správce. Aktualizace respektuje uložená hesla i po změně `.env`; toto již
+není způsob jejich resetu. Uložené heslo změň v administraci. Wi-Fi, token
+a platby se běžným nahráním nemažou. Při pouhé změně Wi-Fi se `.env` ani firmware nemění.
+
+## HTTPS a certifikát
+
+Fyzický profil zapíná `CONFIG_BETLEM_WEB_HTTPS=y`. Zkontroluj tuto volbu
+v `idf.py menuconfig` (menu Betlem) i u dříve vytvořeného `sdkconfig.hardware`.
+Veřejná simulace zůstává na HTTP; běžný obecný dry-run také, pokud HTTPS nezapneš.
+Na fyzickém HTTPS profilu port 80 přesměruje GET/HEAD na HTTPS (302),
+se stejnou cestou a query; prohlížeč zachová i `#power-settings`. Přihlášení
+a API jsou dostupné pouze přes HTTPS. V existujícím sdkconfig nastav také
+`CONFIG_LWIP_MAX_SOCKETS=16`, aby zbyly sockety pro oba servery a bankovní klient.
+
+Do `.env` lze vedle hesla doplnit například:
+
+```dotenv
+BETLEM_TLS_HOSTS=192.168.4.1,192.168.0.191,betlem.local
+```
+
+Použij skutečnou IP a ideálně pro ESP nastav v routeru DHCP rezervaci. Seznam
+je bez uvozovek, pouze IP/DNS jména oddělená čárkou. `betlem.local` se do
+certifikátu přidá, ale firmware zatím nemá mDNS responder; samotné jméno nemusí
+být v síti přeložitelné. Bez této proměnné se přidá IP AP a `betlem.local`.
+Změna LAN IP mimo seznam vyžaduje doplnit seznam, znovu sestavit a nahrát firmware.
+
+Build s OpenSSL vytvoří `.device-local/tls/`: lokální CA, její signing key
+a serverový certifikát/klíč. CA se při běžném sestavení zachová. Certifikát
+serveru má platnost 825 dnů; build jej obnoví, pokud zbývá méně než 30 dnů
+nebo se změní seznam adres. Obnovení v zařízení vyžaduje nový flash.
+
+Před přihlášením předej kamarádovi bezpečným kanálem jen **`ca-cert.pem`**
+a nainstaluj ho jako důvěryhodnou CA. Na macOS jej otevři v Klíčence,
+ověř otisk s předávajícím a nastav důvěru pro SSL; na jiných systémech použij
+správu důvěryhodných certifikátů systému/prohlížeče. Instaluj jen vlastní
+ověřenou CA. Soukromé `ca-key.pem` a `server-key.pem` se nepředávají.
+Otisk veřejného certifikátu lze zobrazit:
+
+```sh
+openssl x509 -in .device-local/tls/ca-cert.pem -noout -fingerprint -sha256
+```
+
+Otevři `https://192.168.4.1` na AP nebo `https://<rezervovaná-IP>` v LAN.
+Prohlížeč musí zobrazovat platné zabezpečené spojení. Varování neobcházej;
+zkontroluj důvěru CA, správné datum klienta a zda je adresa v certifikátu.
+Čisté HTTP neumí ochránit heslo/token před prostředníkem v síti.
+Klíče i produkční BIN obsahující serverový klíč zůstávají soukromé.
 
 ## Sestavení fyzického profilu a sériový monitor
 

@@ -1,4 +1,11 @@
 menu "Betlem"
+config BETLEM_WEB_HTTPS
+    bool "Use HTTPS for administration (local device CA; requires trusted certificate)"
+    default n
+    help
+        Physical profile enables this. Local CA/key material is generated outside Git.
+        Public simulation uses HTTP and must never contain real credentials.
+        Set LWIP_MAX_SOCKETS to at least 16 for HTTPS plus the HTTP redirect server.
 config BETLEM_DRIVE_OUTPUTS
     bool "Enable physical relay outputs (verify wiring first)"
     default n

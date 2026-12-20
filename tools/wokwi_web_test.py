@@ -73,11 +73,12 @@ def main():
     print('PASS: secret redaction and CSRF protection')
 
     code, original = request('/api/config')
-    assert code == 200 and 'motors' not in original
+    assert code == 200 and original['version'] == 2 and 'motors' not in original
     code, _ = request('/api/stop', 'POST', {}, csrf)
     assert code == 200
     test_config = dict(original, demo_enabled=False, manual_duration_s=2,
-                       donation_duration_s=10, demo_interval_s=5, demo_duration_s=2)
+                       donation_duration_s=10, demo_minute=15, demo_duration_s=2,
+                       operating_start_minute=0, operating_end_minute=0)
     code, _ = request('/api/config', 'PUT', test_config, csrf)
     assert code == 200
     code, _ = request('/api/run', 'POST', {'duration_s': 0}, csrf)
@@ -104,22 +105,16 @@ def main():
     wait_status(lambda s: not s['running'])
     code, _ = request('/api/stop', 'POST', {}, csrf)
     assert code == 200
-    test_config['demo_enabled'] = True
-    code, _ = request('/api/config', 'PUT', test_config, csrf)
+    code, _ = request('/api/preview', 'POST', {'duration_s': 2}, csrf)
     assert code == 200
-    time.sleep(6)
     code, status = request('/api/status')
-    assert code == 200 and not status['running'] and status['automation_paused']
+    assert code == 200 and status['source'] == 'preview' and status['automation_paused']
+    wait_status(lambda s: not s['running'])
+    code, status = request('/api/status')
+    assert code == 200 and status['automation_paused'], 'Preview must preserve pause'
     code, _ = request('/api/resume', 'POST', {}, csrf)
     assert code == 200
-    wait_status(lambda s: s['running'] and s['source'] == 'schedule')
-    wait_status(lambda s: not s['running'])
-    code, _ = request('/api/stop', 'POST', {}, csrf)
-    assert code == 200
-    test_config['demo_enabled'] = False
-    code, _ = request('/api/config', 'PUT', test_config, csrf)
-    assert code == 200
-    print('PASS: manual run, timed OFF, periodic demo, paused automation, GPIO13 reserved')
+    print('PASS: manual run, timed OFF, paused preview/restore, GPIO13 reserved; hourly/DST covered by host tests')
 
     # Force disabled bank mode before storing the disposable token: never call Fio.
     public_test_token = 'WokwiOnlyTestToken' + '0' * (64 - len('WokwiOnlyTestToken'))

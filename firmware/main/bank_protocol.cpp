@@ -1,4 +1,5 @@
 #include "bank_protocol.h"
+#include "safe_json.h"
 #include <limits>
 #include "cJSON.h"
 #include <algorithm>
@@ -6,7 +7,7 @@
 #include <cstring>
 static cJSON *field(cJSON *transaction,const char *column){return cJSON_GetObjectItemCaseSensitive(cJSON_GetObjectItemCaseSensitive(transaction,column),"value");}
 bool parse_bank(const std::string &body,std::vector<Donation> &result){
-    cJSON *root=cJSON_ParseWithLength(body.c_str(),body.size());if(!root)return false;
+    cJSON *root=safe_json_parse(body.data(),body.size(),32768);if(!root)return false;
     cJSON *statement=cJSON_GetObjectItemCaseSensitive(root,"accountStatement");
     cJSON *list=cJSON_GetObjectItemCaseSensitive(statement,"transactionList");
     cJSON *all=cJSON_GetObjectItemCaseSensitive(list,"transaction");

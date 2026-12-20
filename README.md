@@ -1,5 +1,9 @@
 # LEGO Betlém
 
+Pro veřejný web v GitHub Pages zvol **Settings → Pages → Deploy from a branch → main → /docs**.
+Vstupní stránka je [anglický přehled](docs/index.html), pro obsluhu je připravena
+[česká příručka správce](docs/spravce.html).
+
 Původní **Arduino Mega, LCD, motory i jeho firmware zůstávají beze změny**.
 ESP32-S3 DevKit bez PSRAM přidává Wi-Fi/web, bankovní API a časované zapínání
 napájení celé původní jednotky přes relé na **GPIO14**. **GPIO13** je rezervní.
@@ -25,7 +29,10 @@ použij dokument 07. ESP napájej trvale před relé, původní napájení Mega 
 
 Pevné výchozí heslo AP a správce se při sestavení čte z lokálního `.env`
 (`.env.example` je šablona). `.env` ani build artefakty nepatří do Gitu;
-heslo se nevypisuje na sériovou linku.
+heslo se nevypisuje na sériovou linku. Použije se pouze při prvotním nastavení;
+aktualizace zachová uložená hesla. Fyzický profil nyní používá HTTPS s
+[lokálním certifikátem](docs/08-prvni-spusteni-wifi-a-test-plateb.md#https-a-certifikát).
+Bezpečnostní model a pravidla publikování jsou v [SECURITY.md](SECURITY.md).
 
 Osvětlení má vlastní denní rozvrh a 18 samostatně nastavitelných světelných
 kanálů. Jeho nastavení ani náhled neovládají motorové relé.

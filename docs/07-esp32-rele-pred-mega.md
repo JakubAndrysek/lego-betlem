@@ -47,15 +47,15 @@ ESP, kdy GPIO ještě není výstup; samotný define resetové chování neřeš
 
 ## Chování
 
-- Po zapnutí ESP je relé vypnuté. Uložená pravidelná ukázka čeká celý interval.
+- Po zapnutí ESP je relé vypnuté. Hodinová automatika čeká na další nastavený slot v provozní době.
 - Ruční spuštění zapne relé na uložený čas, případně delší právě probíhající
   běh ponechá. Zároveň zruší blokaci automatiky.
 - Každá nová kladná platba CZK přidá nastavený čas. Zbývající doba nepřekročí
   maximum. Relé se při prodlužování nerozepne.
-- Pravidelná ukázka má interval mezi začátky. Pokud v daný okamžik již běží
-  ruční nebo placený běh, ukázka se přeskočí. Zmeškané intervaly se nedohánějí.
-- Stop ihned vypne relé a pozastaví ukázky i bankovní spuštění. Obnovit
-  automatiku začne odpočítávat nový interval bez okamžitého zapnutí.
+- Pravidelná ukázka začíná ve zvolené minutě každé provozní hodiny. Pokud v daný okamžik již běží
+  ruční nebo placený běh, ukázka se přeskočí. Zmeškané sloty se nedohánějí.
+- Stop ihned vypne relé a pozastaví ukázky i bankovní spuštění. Obnovení
+  automatiky čeká na další hodinový slot bez okamžitého zapnutí.
 - Platby během pozastavení se zaevidují, po odblokování se nedohrají.
 - Časy zahrnují boot a inicializaci původního Mega. Výpadek napájení ESP zruší
   rozpracovaný běh i blokaci Stop; konfigurace a bankovní checkpoint zůstávají.

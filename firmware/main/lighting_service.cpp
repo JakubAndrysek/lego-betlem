@@ -1,3 +1,4 @@
+#include "safe_json.h"
 #include "lighting_service.h"
 #include "lighting_core.h"
 #include "lighting_pwm.h"
@@ -41,7 +42,7 @@ cJSON *read_json(httpd_req_t *r){
     if(r->content_len<=0||r->content_len>16000)return nullptr;
     std::string data(r->content_len,'\0');size_t n=0;
     while(n<data.size()){int got=httpd_req_recv(r,data.data()+n,data.size()-n);if(got<=0)return nullptr;n+=got;}
-    return cJSON_ParseWithLength(data.data(),data.size());
+    return safe_json_parse(data.data(),data.size(),16000);
 }
 esp_err_t reply(httpd_req_t *r,cJSON *j){
     char *text=cJSON_PrintUnformatted(j);cJSON_Delete(j);
