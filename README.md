@@ -1,50 +1,34 @@
 # LEGO Betlém
 
-![Panoramatický pohled na celý LEGO betlém](docs/images/betlem.jpg)
+**A moving LEGO nativity with scheduled performances, QR donations and lighting.**
 
-Pro veřejný web v GitHub Pages zvol **Settings → Pages → Deploy from a branch → main → /docs**.
-Web má [anglický úvod](docs/index.html) a [český úvod](docs/uvod.html). Pro obsluhu je připravena
-[česká příručka správce](docs/spravce.html).
+[Česky](README.cs.md) · [Operator guide (Czech)](docs/08-prvni-spusteni-wifi-a-test-plateb.md)
 
-Původní **Arduino Mega, LCD, motory i jeho firmware zůstávají beze změny**.
-ESP32-S3 DevKit bez PSRAM přidává Wi-Fi/web, bankovní API a časované zapínání
-napájení celé původní jednotky přes relé na **GPIO14**. **GPIO13** je rezervní.
-ESP přidává také spouštění za dary přes QR platbu a nové osvětlení s vlastním
-rozvrhem.
+![Panoramic view of the LEGO nativity display](docs/images/betlem.jpg)
 
-LEGO betlém vytvořil **Petr Sedlář**. **Jakub Andrysek** rozšiřuje jeho technické zajištění a navazuje na [původní řízení osmi motorů od Tyfozy](https://tyfoza.github.io/posts/2022/12/ovladani-osmi-dc-motoru-zaroven/).
+## The build
 
-- [Osvětlení: 18 GPIO kanálů, efekty a denní rozvrh](docs/09-osvetleni-led.md)
-- [První připojení, RGB LED, BOOT a testovací platby](docs/08-prvni-spusteni-wifi-a-test-plateb.md)
-- [Aktuální zapojení ESP + relé před Mega](docs/07-esp32-rele-pred-mega.md)
-- [ESP-IDF firmware a API](firmware/README.md)
-- [Wokwi: LED místo relé a integrační testy](firmware/wokwi/README.md)
-- [Python mock banky a dary z terminálu](tools/fio_mock/README.md)
-- [Záloha původního Mega](legacy/backups/2026-11-05-mega2560/README.md)
-- [Nastavení získané z EEPROM](legacy/backups/2026-11-05-mega2560/nastaveni-motoru.md)
+LEGO Betlém brings a brick-built nativity village to life. The original Arduino
+Mega, its firmware, the LCD and the motors are still in service. An ESP32-S3
+switches power to that unit through a relay and adds local web control. The Mega
+runs the original motor sequences whenever the display is powered on.
 
-Web obsahuje ruční spuštění, pravidelné ukázky, nastavitelný čas za platbu,
-Stop s pozastavením automatiky, Wi-Fi/AP a změnu read-only bankovního tokenu.
-Polarita relé je v `firmware/main/board_pins.h`: `RELAY_ACTIVE_LEVEL` 1 pro HIGH,
-0 pro LOW. Běžný build má GPIO vypnuté, Wokwi profil je zapíná pro LED.
+- **Performances.** Start the display from the local web interface or schedule a
+  run at a chosen minute each hour during operating hours.
+- **QR donations.** Visitors donate using a payment QR code. The ESP32-S3 checks
+  for incoming payments through the Fio API and can start the display when a
+  donation arrives during operating hours.
+- **Lighting.** Up to 18 channels follow a separate daily schedule, with
+  adjustable effects and individual previews.
 
-Plná předchozí verze s přímým řízením osmi motorů je lokálně zachovaná ve větvi
-`archive/full-motor-controller-2026-11-07`, commit `a61d18a`. Starší studie v
-`docs/01` až `06` a původní HTML návrhy jsou historické; pro aktuální zapojení
-použij dokument 07. ESP napájej trvale před relé, původní napájení Mega neupravuj.
+## Credits
 
-Pevné výchozí heslo AP a správce se při sestavení čte z lokálního `.env`
-(`.env.example` je šablona). `.env` ani build artefakty nepatří do Gitu;
-heslo se nevypisuje na sériovou linku. Použije se pouze při prvotním nastavení;
-aktualizace zachová uložená hesla. Fyzický profil nyní používá HTTPS s
-[lokálním certifikátem](docs/08-prvni-spusteni-wifi-a-test-plateb.md#https-a-certifikát).
-Bezpečnostní model a pravidla publikování jsou v [SECURITY.md](SECURITY.md).
+**Petr Sedlář** created the LEGO nativity display. **Jakub Andrysek** extends
+its technical setup, building on **Tyfoza’s** original eight-motor controller.
+[Original project on the Tyfoza blog](https://tyfoza.github.io/posts/2022/12/ovladani-osmi-dc-motoru-zaroven/)
 
-Osvětlení má vlastní denní rozvrh a 18 samostatně nastavitelných světelných
-kanálů. Jeho nastavení ani náhled neovládají motorové relé.
+## A closer look
 
-## Detaily betlému
-
-| Jesličky a postavy | Domy a postavy ve vesnici |
+| The stable and figures | The village |
 | :---: | :---: |
-| <img src="docs/images/hlavni.jpg" width="320" alt="Stáj s jesličkami a postavami"> | <img src="docs/images/blok.jpg" width="320" alt="Domy a postavy ve vesnici"> |
+| <img src="docs/images/hlavni.jpg" width="320" alt="The LEGO stable with the nativity figures"> | <img src="docs/images/blok.jpg" width="320" alt="Brick-built village houses and figures"> |
