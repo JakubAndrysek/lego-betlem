@@ -1,57 +1,116 @@
 <!doctype html>
 <html lang="cs">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Pohyblivý LEGO betlém s místním webovým ovládáním, časovaným spouštěním, dary přes QR platbu a osvětlením.">
-  <title>LEGO Betlém | Projekt a příručka správce</title>
-  <link rel="alternate" hreflang="en" href="./">
-  <link rel="stylesheet" href="guide.css">
-</head>
-<body>
-  <a class="skip" href="#main">Přeskočit na obsah</a>
-  <header class="site-header wrap">
-    <a class="brand" href="uvod.html" aria-current="page"><span class="star" aria-hidden="true">✦</span> LEGO Betlém</a>
-    <nav aria-label="Hlavní navigace"><a href="./" hreflang="en" lang="en">English</a><a href="spravce.html">Příručka správce</a><a href="https://github.com/JakubAndrysek/lego-betlem">GitHub ↗</a></nav>
-  </header>
-  <main id="main" class="wrap">
-    <section class="hero hero-panorama">
-      <div>
-        <p class="eyebrow">Pohyblivý LEGO betlém</p>
-        <h1>LEGO Betlém</h1>
-        <p class="lead">Motory dál řídí původní Arduino Mega. Před něj je zapojený ESP32-S3, který spíná napájení původní jednotky a přidává webové ovládání, spouštění za dary přes QR platbu a nové osvětlení.</p>
-        <div class="actions">
-          <a class="button" href="spravce.html">Otevřít příručku správce <span aria-hidden="true">→</span></a>
-          <a class="quiet" href="spravce.html#potize">Rychlá diagnostika</a>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Pohyblivý LEGO betlém s místním webovým ovládáním, časovaným spouštěním, dary přes QR platbu a osvětlením."
+    />
+    <title>LEGO Betlém | Projekt a příručka správce</title>
+    <link rel="alternate" hreflang="en" href="./" />
+    <link rel="stylesheet" href="guide.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Přeskočit na obsah</a>
+    <header class="site-header wrap">
+      <a class="brand" href="uvod.html" aria-current="page"
+        ><span class="star" aria-hidden="true">✦</span> LEGO Betlém</a
+      >
+      <nav aria-label="Hlavní navigace">
+        <a href="./" hreflang="en" lang="en">English</a><a href="spravce.html">Příručka správce</a
+        ><a href="https://github.com/JakubAndrysek/lego-betlem">GitHub ↗</a>
+      </nav>
+    </header>
+    <main id="main" class="wrap">
+      <section class="hero hero-panorama">
+        <div>
+          <p class="eyebrow">Pohyblivý LEGO betlém</p>
+          <h1>LEGO Betlém</h1>
+          <p class="lead">
+            Motory dál řídí původní Arduino Mega. Před něj je zapojený ESP32-S3, který spíná napájení původní
+            jednotky a přidává webové ovládání, spouštění za dary přes QR platbu a nové osvětlení.
+          </p>
+          <div class="actions">
+            <a class="button" href="spravce.html"
+              >Otevřít příručku správce <span aria-hidden="true">→</span></a
+            >
+            <a class="quiet" href="spravce.html#potize">Rychlá diagnostika</a>
+          </div>
         </div>
-      </div>
-      <figure>
-        <img src="images/betlem.jpg" width="1600" height="610" alt="Panoramatický pohled na celý LEGO betlém" fetchpriority="high">
-      </figure>
-    </section>
-    <section class="features" aria-labelledby="features-title">
-      <h2 id="features-title">Jak to funguje</h2>
-      <div class="cards">
-        <article><h3>Pohyb</h3><p>ESP32-S3 zapíná původní jednotku přes relé ručně z webu nebo podle rozvrhu. Sekvence motorů zajišťuje Arduino Mega.</p></article>
-        <article><h3>Osvětlení</h3><p>Až 18 světelných kanálů má vlastní denní rozvrh. Jednotlivá světla mají nastavitelné efekty a dají se samostatně vyzkoušet.</p></article>
-        <article><h3>Dary přes QR platbu</h3><p>Návštěvníci mohou přispět pomocí QR platby. ESP32-S3 sleduje příchozí platby přes Fio API a v provozní době po přijetí daru může Betlém spustit.</p></article>
-      </div>
-      <p class="note">LEGO betlém vytvořil Petr Sedlář. Jakub Andrysek rozšiřuje jeho technické zajištění a navazuje na původní řízení osmi motorů od Tyfozy. Zachovává Arduino Mega, jeho firmware, LCD i motory. <a href="https://tyfoza.github.io/posts/2022/12/ovladani-osmi-dc-motoru-zaroven/">Původní projekt na blogu Tyfoza ↗</a></p>
-    </section>
-    <section class="gallery-section" aria-labelledby="gallery-title">
-      <h2 id="gallery-title">Detaily betlému</h2>
-      <div class="photo-gallery">
         <figure>
-          <a href="images/hlavni.jpg"><img src="images/hlavni.jpg" width="900" height="1000" alt="Stáj s jesličkami a postavami" loading="lazy"></a>
-          <figcaption>Stáj s jesličkami a postavami</figcaption>
+          <img
+            src="images/betlem.jpg"
+            width="1600"
+            height="610"
+            alt="Panoramatický pohled na celý LEGO betlém"
+            fetchpriority="high"
+          />
         </figure>
-        <figure>
-          <a href="images/blok.jpg"><img src="images/blok.jpg" width="900" height="1430" alt="Domy a postavy ve vesnici" loading="lazy"></a>
-          <figcaption>Domy a postavy ve vesnici</figcaption>
-        </figure>
-      </div>
-    </section>
-  </main>
-  <footer class="wrap site-footer"><span>LEGO Betlém</span><a href="spravce.html#faq">FAQ pro správce →</a></footer>
-</body>
+      </section>
+      <section class="features" aria-labelledby="features-title">
+        <h2 id="features-title">Jak to funguje</h2>
+        <div class="cards">
+          <article>
+            <h3>Pohyb</h3>
+            <p>
+              ESP32-S3 zapíná původní jednotku přes relé ručně z webu nebo podle rozvrhu. Sekvence motorů
+              zajišťuje Arduino Mega.
+            </p>
+          </article>
+          <article>
+            <h3>Osvětlení</h3>
+            <p>
+              Až 18 světelných kanálů má vlastní denní rozvrh. Jednotlivá světla mají nastavitelné efekty a
+              dají se samostatně vyzkoušet.
+            </p>
+          </article>
+          <article>
+            <h3>Dary přes QR platbu</h3>
+            <p>
+              Návštěvníci mohou přispět pomocí QR platby. ESP32-S3 sleduje příchozí platby přes Fio API a v
+              provozní době po přijetí daru může Betlém spustit.
+            </p>
+          </article>
+        </div>
+        <p class="note">
+          LEGO betlém vytvořil Petr Sedlář. Jakub Andrysek rozšiřuje jeho technické zajištění a navazuje na
+          původní řízení osmi motorů od Tyfozy. Zachovává Arduino Mega, jeho firmware, LCD i motory.
+          <a href="https://tyfoza.github.io/posts/2022/12/ovladani-osmi-dc-motoru-zaroven/"
+            >Původní projekt na blogu Tyfoza ↗</a
+          >
+        </p>
+      </section>
+      <section class="gallery-section" aria-labelledby="gallery-title">
+        <h2 id="gallery-title">Detaily betlému</h2>
+        <div class="photo-gallery">
+          <figure>
+            <a href="images/hlavni.jpg"
+              ><img
+                src="images/hlavni.jpg"
+                width="900"
+                height="1000"
+                alt="Stáj s jesličkami a postavami"
+                loading="lazy"
+            /></a>
+            <figcaption>Stáj s jesličkami a postavami</figcaption>
+          </figure>
+          <figure>
+            <a href="images/blok.jpg"
+              ><img
+                src="images/blok.jpg"
+                width="900"
+                height="1430"
+                alt="Domy a postavy ve vesnici"
+                loading="lazy"
+            /></a>
+            <figcaption>Domy a postavy ve vesnici</figcaption>
+          </figure>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap site-footer">
+      <span>LEGO Betlém</span><a href="spravce.html#faq">FAQ pro správce →</a>
+    </footer>
+  </body>
 </html>

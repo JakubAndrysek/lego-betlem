@@ -39,7 +39,8 @@ int main() {
     assert(deep_arrays.size() < 1600);
     assert(!accepts(deep_arrays));
     std::string deep_objects;
-    for (int i = 0; i < 260; ++i) deep_objects += "{\"v\":";
+    for (int i = 0; i < 260; ++i)
+        deep_objects += "{\"v\":";
     deep_objects += "0" + std::string(260, '}');
     assert(deep_objects.size() < 1600);
     assert(!accepts(deep_objects));

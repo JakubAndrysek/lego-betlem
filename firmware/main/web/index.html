@@ -1,267 +1,2039 @@
 <!doctype html>
 <html lang="cs">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LEGO Betlém · ovládání</title>
-<style>
-:root{color-scheme:dark;--bg:#101a1e;--card:#19272d;--input:#101e24;--line:#344b55;--text:#edf3ef;--muted:#a9bdc4;--green:#a2e5b9;--amber:#f3ca75;--red:#ffb2a8}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:32px 24px 48px}h1,h2,h3,p{margin-top:0}h1{font-size:30px;letter-spacing:-.8px;line-height:1.2;margin-bottom:6px}h2{font-size:21px;letter-spacing:-.3px;line-height:1.3;margin-bottom:8px}h3{font-size:15px;margin-bottom:8px}p{margin-bottom:16px}.muted,small,.help{color:var(--muted)}small,.help{font-size:13px}.help{margin:7px 0 0;line-height:1.5}.eyebrow{text-transform:uppercase;font-size:11px;font-weight:750;letter-spacing:1.5px;color:var(--green);margin-bottom:8px}
-header,.head,.toolbar,.section-heading,.form-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}header{margin-bottom:26px}.brand{display:flex;align-items:center;gap:14px}.brand-mark{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:#294737;color:var(--green);font-size:25px;font-weight:750}.toolbar{justify-content:flex-start;gap:10px}.section-nav{position:sticky;top:0;z-index:2;display:flex;gap:6px;padding:10px 0;margin:0 0 22px;background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto}.section-nav a{color:var(--muted);text-decoration:none;font-size:14px;white-space:nowrap;padding:9px 13px;border-radius:8px}.section-nav a:hover,.section-nav a:focus-visible{background:#2b414b;color:var(--text)}
-.panel{padding:25px;background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:20px}.section-heading{align-items:flex-start;margin-bottom:20px}.section-heading p{max-width:700px;margin-bottom:0}.section-number{color:var(--green);font:600 12px/1.5 ui-monospace,monospace;display:block;margin-bottom:7px}.badge{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:650;padding:6px 10px;border:1px solid var(--line);border-radius:20px;color:var(--muted);white-space:nowrap}.badge.good{color:var(--green);background:#213c31;border-color:#385f49}.badge.warn{color:var(--amber);background:#382f20;border-color:#665335}.badge.bad{color:var(--red)}.dirty{color:var(--amber);font-size:12px;font-weight:650}.status-line{display:flex;align-items:center;gap:9px}.dot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex-shrink:0}.dot.good{background:var(--green);box-shadow:0 0 0 4px #a2e5b915}.dot.warn{background:var(--amber)}
-button{border:1px solid transparent;background:var(--green);color:#102b1b;border-radius:9px;padding:11px 17px;font:650 14px/1.4 system-ui,sans-serif;cursor:pointer;min-height:44px}button:hover:enabled{filter:brightness(1.07)}button:disabled{opacity:.45;cursor:default}.secondary{background:#2b414b;border-color:#425d67;color:var(--text)}.stop{background:#4c2b2a;border-color:#78504a;color:var(--red)}a{color:var(--green);overflow-wrap:anywhere}:focus-visible{outline:2px solid var(--green);outline-offset:4px}
-.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.wide{grid-column:1/-1}label{display:block;font-size:14px;font-weight:550}label>span:first-child{display:block;margin-bottom:8px}input,select{width:100%;min-width:0;min-height:44px;background:var(--input);color:var(--text);border:1px solid #47616c;border-radius:8px;padding:10px 12px;font:16px/1.4 system-ui,sans-serif}input:disabled{opacity:.55}input[type=checkbox]{width:18px;height:18px;min-height:18px;accent-color:var(--green);flex-shrink:0}.check{display:flex;align-items:flex-start;gap:10px;font-size:14px;font-weight:450}.check input{margin:3px 0 0}.check span{margin:0!important}.check small{display:block;margin-top:3px;font-weight:400}.secret-input{display:flex;gap:7px}.secret-input input{flex:1;width:0}.reveal{padding:7px 10px;min-width:75px;background:transparent;border-color:var(--line);color:var(--muted);font-weight:450;font-size:12px}
-fieldset{border:0;padding:0;margin:0;min-width:0}fieldset:disabled .help{opacity:.7}.inset{padding:16px 18px;background:#132127;border:1px solid var(--line);border-radius:10px;margin-bottom:20px}.inset p:last-child{margin-bottom:0}.inset .help{margin-top:5px}.callout{padding:13px 16px;border-left:3px solid var(--green);background:#20362e;border-radius:0 7px 7px 0;color:#c6e9d1;font-size:13px}.callout.warn{border-color:var(--amber);background:#342d20;color:#edd5a4}.form-footer{border-top:1px solid var(--line);padding-top:18px;margin-top:22px;justify-content:flex-start;gap:14px}.message{font-size:14px;white-space:pre-line;flex:1;margin:0;min-width:180px}.message.good{color:var(--green)}.message.error{color:var(--red)}details{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}summary{cursor:pointer;font-size:14px;color:var(--muted);padding:3px 0}details[open]>summary{margin-bottom:17px}.overview{border-color:#405c51}.overview h2{font-size:25px;margin:0}.remaining{font:600 36px/1 ui-monospace,monospace;letter-spacing:-1px;color:var(--green)}.overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}.overview-tile{padding:15px 17px;border:1px solid var(--line);border-radius:10px;background:#142229}.tile-label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:7px}.overview-tile strong{font-size:14px;font-weight:550}.section-note{font-size:13px;color:var(--muted);margin-top:13px;margin-bottom:0}.login{max-width:430px;margin:60px auto}.login .brand-mark{margin-bottom:20px}.login button[type=submit]{width:100%;margin-top:18px}.login .secret-input{margin-top:8px}footer{font-size:12px;color:var(--muted);text-align:center;padding-top:4px}.connection-off{color:var(--amber)}
-.light-channel{margin-top:12px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:#142229}.light-channel>summary{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--text)}.light-channel>summary .light-title{flex:1;min-width:100px;overflow-wrap:anywhere}.light-channel>summary small{font-weight:400}.light-channel .settings-grid{gap:16px}.light-channel .toolbar{margin-top:18px}
-@media(max-width:650px){main{padding:22px 14px 32px}h1{font-size:25px}.brand-mark{width:40px;height:40px}.panel{padding:19px 16px;border-radius:12px}.settings-grid{grid-template-columns:1fr;gap:17px}.wide{grid-column:auto}.section-heading{gap:9px}.overview-grid{grid-template-columns:1fr}.remaining{font-size:30px}.form-footer{align-items:stretch;flex-direction:column}.form-footer button{width:100%}.message{min-width:0}.toolbar button{flex:1}.overview h2{font-size:22px}.section-nav a{padding:9px 11px}.login{margin:28px auto}.header-actions{gap:8px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-</style>
-</head>
-<body>
-<main>
-<section id="login-panel" class="panel login">
-  <div class="brand-mark" aria-hidden="true">B</div><p class="eyebrow">Místní ovládání</p><h1>LEGO Betlém</h1>
-  <p class="muted">Přihlas se heslem dodaným se zařízením nebo svým heslem správce.</p>
-  <form id="login-form"><label for="admin-password">Heslo správce</label><div class="secret-input"><input id="admin-password" type="password" data-secret autocomplete="current-password" required maxlength="96"><button type="button" class="reveal" data-show="admin-password" aria-controls="admin-password" aria-pressed="false">Zobrazit</button></div><button type="submit">Přihlásit</button></form>
-  <p id="login-error" class="message error" role="alert" style="margin-top:14px"></p>
-</section>
-<div id="app" hidden>
-<header><div class="brand"><div class="brand-mark" aria-hidden="true">B</div><div><h1>LEGO Betlém</h1><div class="muted" style="font-size:13px">Ovládání a nastavení</div></div></div><div class="toolbar header-actions"><span id="dry" class="badge">Připojuji…</span><button id="logout" class="secondary">Odhlásit</button></div></header>
-<nav class="section-nav" aria-label="Sekce ovládání"><a href="#overview">Přehled</a><a href="#power-settings">Časy spínání</a><a href="#lights-settings">Osvětlení</a><a href="#wifi-settings">Wi-Fi</a><a href="#bank-settings">Fio banka</a><a href="#access-settings">Přístup</a></nav>
-<section class="panel overview" id="overview" aria-labelledby="state">
-  <div class="head"><div class="status-line"><span id="power-dot" class="dot" aria-hidden="true"></span><h2 id="state">Zjišťuji stav…</h2></div><strong id="remaining" class="remaining" aria-live="off"></strong></div>
-  <p id="next-demo" class="section-note"></p><p id="operating-status" class="section-note"></p>
-  <div class="overview-grid"><div class="overview-tile"><div class="tile-label">Připojení</div><strong id="network-overview">Zjišťuji stav…</strong></div><div class="overview-tile"><div class="tile-label">Platby</div><strong id="bank-overview">Zjišťuji stav…</strong></div></div>
-  <div class="inset" id="device-clock"><div class="head"><div><div class="tile-label">Čas zařízení · Praha</div><strong id="clock-time">Čekám na čas…</strong></div><span id="clock-zone" class="badge">Europe/Prague</span></div><p id="clock-detail" class="help" role="status"></p></div>
-  <p id="donation" hidden></p>
-  <div class="toolbar"><button id="run">Zapnout Betlém</button><button id="stop" class="stop">Vypnout a pozastavit</button><button id="resume" class="secondary">Obnovit automatiku</button></div>
-  <p id="action-notice" class="message" role="status" style="margin-top:14px"></p>
-  <p class="section-note">Pozastavení zablokuje pravidelné ukázky i spouštění za platby. Automatiku obnovíš tlačítkem výše nebo ručním zapnutím.</p>
-</section>
-<section class="panel" id="power-settings">
-  <div class="section-heading"><div><span class="section-number">01 / PROVOZ</span><h2>Časy spínání</h2><p class="muted">Provozní doba omezuje hodinovou automatiku a platby. Ruční spuštění a zkoušky fungují i mimo ni. Osvětlení má vlastní rozvrh.</p></div><span id="power-dirty" class="dirty" hidden>Neuložené změny</span></div>
-  <form id="power-form" novalidate><fieldset class="form-body"><div class="settings-grid">
-    <label><span>Provoz Betlému od · HH:MM</span><input id="operating-start" type="time" required></label>
-    <label><span>Provoz Betlému do · HH:MM</span><input id="operating-end" type="time" required><p class="help" id="operating-preview"></p></label>
-    <label><span>Ruční spuštění · sekundy (s)</span><input id="manual_duration_s" type="number" min="1" max="3600" step="1" required><p class="help" id="manual-preview"></p></label>
-    <label><span>Za jednu příchozí platbu · sekundy (s)</span><input id="donation_duration_s" type="number" min="1" max="3600" step="1" required><p class="help">Další platba v provozní době prodlouží běh. Mimo provozní dobu se platba zaznamená, ale běh se neodkládá na později.</p></label>
-    <label><span>Nejvyšší zbývající doba · sekundy (s)</span><input id="max_run_s" type="number" min="1" max="3600" step="1" required><p class="help">Společný limit pro všechny délky spuštění.</p></label>
-    <div><label class="check" style="margin-top:6px"><input id="demo_enabled" type="checkbox"><span>Hodinová automatika<small>Jedno spuštění každou hodinu v provozní době.</small></span></label></div>
-    <label><span>Minuta v hodině · min (0–59)</span><input id="demo_minute" type="number" min="0" max="59" step="1" required><p class="help" id="interval-preview"></p></label>
-    <label><span>Délka hodinového spuštění · sekundy (s)</span><input id="demo_duration_s" type="number" min="1" max="3600" step="1" required><p class="help">Ukázka během jiného běhu se přeskočí.</p></label>
-  </div></fieldset><div class="form-footer"><button id="save-power" type="submit" disabled>Uložit časy</button><p id="power-notice" class="message" role="status" aria-live="polite"></p></div></form>
-  <div class="toolbar" style="margin-top:18px"><button id="preview-manual" class="secondary" type="button" data-relay-preview="manual_duration_s">Vyzkoušet ruční dobu</button><button id="preview-hourly" class="secondary" type="button" data-relay-preview="demo_duration_s">Vyzkoušet hodinovou dobu</button><button id="preview-donation" class="secondary" type="button" data-relay-preview="donation_duration_s">Vyzkoušet dobu za platbu</button></div>
-  <p class="help">Zkouška použije rozepsanou délku v sekundách a uložený bezpečnostní limit. Nic neukládá, nezapíná hodinovou automatiku a nemění její pozastavení. Zastavíš ji tlačítkem „Vypnout a pozastavit“ v přehledu.</p><p id="power-test-notice" class="message" role="status" aria-live="polite"></p>
-  <p class="section-note">Provozní časy jsou v Praze, včetně automatického letního a zimního času. Stejný začátek a konec znamená 24 hodin; konec může být po půlnoci. Na konci provozní doby se automatický i placený běh ukončí. Časy zahrnují i náběh Arduino Mega. Před uložením musí být napájení jednotky vypnuté.</p>
-</section>
-<section class="panel" id="lights-settings">
-  <div class="section-heading"><div><span class="section-number">02 / OSVĚTLENÍ</span><h2>Osvětlení</h2><p class="muted">Samostatné osvětlení s denním rozvrhem v pražském čase. Rozbal světlo pro úpravu jeho efektu a výstupu.</p></div><span id="lights-dirty" class="dirty" hidden>Neuložené změny</span></div>
-  <div class="inset"><strong id="lights-status" role="status">Zjišťuji stav osvětlení…</strong><p id="lights-preview-status" class="help"></p></div>
-  <form id="lights-form" novalidate><fieldset class="form-body"><div class="settings-grid">
-    <label class="check wide"><input id="lights-enabled" type="checkbox"><span>Zapnout automatické osvětlení</span></label>
-    <label><span>Rozsvítit v · HH:MM</span><input id="lights-start" type="time" required></label>
-    <label><span>Zhasnout v · HH:MM</span><input id="lights-end" type="time" required><p class="help">Konec může být po půlnoci. Začátek a konec se musí lišit.</p></label>
-  </div><div id="light-channels"></div></fieldset>
-  <div class="form-footer"><button id="save-lights" type="submit" disabled>Uložit osvětlení</button><p id="lights-notice" class="message" role="status" aria-live="polite"></p></div></form>
-  <div class="toolbar" style="margin-top:18px"><button id="preview-lights" class="secondary" type="button">Vyzkoušet zapnutá světla · 10 s</button><button id="stop-lights-preview" class="secondary" type="button">Ukončit zkoušku</button></div>
-  <p class="help" id="lights-preview-help">Zkouška používá uložené nastavení. Před zkouškou ulož změny osvětlení. Po 10 sekundách se obnoví automatika.</p>
-</section>
-<section class="panel" id="wifi-settings">
-  <div class="section-heading"><div><span class="section-number">03 / PŘIPOJENÍ</span><h2>Wi-Fi</h2><p class="muted">Připoj zařízení do místní sítě. Uložení tohoto bloku nemění nastavení banky.</p></div><span id="wifi-dirty" class="dirty" hidden>Neuložené změny</span></div>
-  <div class="inset"><div class="head"><strong id="network-info">Zjišťuji připojení…</strong><span id="wifi-badge" class="badge">Čekám</span></div><p class="help" id="network-detail"></p><p class="help" id="network-address" hidden>Web v místní síti: <a id="wifi-address" href="#" target="_blank" rel="noopener noreferrer"></a></p></div>
-  <form id="wifi-form" novalidate><fieldset class="form-body"><div class="settings-grid">
-    <label><span>Název sítě (SSID)</span><input id="wifi-ssid" maxlength="32" autocomplete="off" autocapitalize="none" spellcheck="false"><p class="help">Použij 2,4GHz Wi-Fi. Prázdný název ponechá jen servisní AP.</p></label>
-    <label><span>Heslo Wi-Fi</span><div class="secret-input"><input id="wifi-password" type="password" data-secret maxlength="63" autocomplete="new-password"><button type="button" class="reveal" data-show="wifi-password" aria-controls="wifi-password" aria-pressed="false">Zobrazit</button></div><p class="help" id="wifi-password-info"></p></label>
-    <label class="check wide"><input id="wifi-open" type="checkbox"><span>Jde o otevřenou síť bez hesla</span></label>
-  </div><details><summary>Servisní síť Betlem-AP</summary><p class="help" style="margin-bottom:14px">Při nedostupné Wi-Fi se zpřístupní automaticky. Za běhu ji můžeš otevřít také podržením BOOT na 3 sekundy. Web má adresu <span id="ap-url">192.168.4.1</span>.</p><label><span>Nové heslo servisního AP</span><div class="secret-input"><input id="ap-password" type="password" data-secret minlength="12" maxlength="63" autocomplete="new-password"><button type="button" class="reveal" data-show="ap-password" aria-controls="ap-password" aria-pressed="false">Zobrazit</button></div><p class="help">Alespoň 12 znaků. Prázdné pole ponechá současné heslo AP.</p></label></details></fieldset>
-  <div class="form-footer"><button id="save-wifi" type="submit" disabled>Uložit Wi-Fi</button><p id="wifi-notice" class="message" role="status" aria-live="polite"></p></div></form>
-  <div class="toolbar" style="margin-top:18px"><button id="test-wifi" class="secondary" type="button">Ověřit připojení Wi-Fi</button></div>
-  <p class="section-note">Ověření pouze obnoví stav uloženého připojení, rozepsané údaje se nepoužijí. Servisní AP při nastavování zůstává dostupné. Když telefon automaticky přepne síť, připoj ho zpět k Betlem-AP a otevři 192.168.4.1. Pokud AP nevidíš, podrž BOOT na 3 sekundy.</p>
-</section>
-<section class="panel" id="bank-settings">
-  <div class="section-heading"><div><span class="section-number">04 / PLATBY</span><h2>Fio banka</h2><p class="muted">Vyber testovací server nebo skutečný účet. Uložení banky nemění Wi-Fi.</p></div><span id="bank-dirty" class="dirty" hidden>Neuložené změny</span></div>
-  <div class="inset"><div class="head"><strong id="bank">Zjišťuji stav banky…</strong><span id="bank-badge" class="badge">Čekám</span></div><p class="help" id="bank-detail"></p></div>
-  <form id="bank-form" novalidate><fieldset class="form-body">
-    <label><span>Režim banky</span><select id="bank-mode"><option value="disabled">Vypnuto</option><option value="mock">Testování · Python mock</option><option value="production">Skutečný účet · Fio</option></select></label><p class="help" id="bank-mode-help" style="margin-bottom:20px"></p>
-    <fieldset id="mock-fields" hidden disabled><label><span>Adresa testovacího serveru</span><input id="mock-url" type="url" maxlength="255" placeholder="http://192.168.1.42:8081/v1/rest/last/mock-token/transactions.json" autocomplete="off" spellcheck="false"><p class="help">Použij IP počítače se spuštěným mockem. Na fyzické desce nepoužívej localhost.</p></label></fieldset>
-    <fieldset id="production-fields" hidden disabled><label><span>Read-only token Fio</span><div class="secret-input"><input id="bank-token" type="password" data-secret maxlength="64" pattern="[A-Za-z0-9]{64}" autocomplete="new-password" spellcheck="false"><button type="button" class="reveal" data-show="bank-token" aria-controls="bank-token" aria-pressed="false">Zobrazit</button></div><p class="help" id="token-info"></p></label>
-      <label class="check" style="margin-top:20px"><input id="production-armed" type="checkbox"><span>Potvrzuji zapnutí skutečné banky<small>Token musí mít pouze právo čtení pohybů.</small></span></label>
-      <p class="callout" style="margin:18px 0 0">První úspěšná kontrola nového tokenu uloží výchozí stav. Starší platby Betlém nespustí. Další kontroly probíhají s odstupem alespoň 35 sekund.</p>
-    </fieldset>
-    <details id="stored-token-options" hidden><summary>Uložený token</summary><p class="help" style="margin-bottom:12px">Token je uložený v zařízení. Jeho hodnotu web nevrací.</p><label class="check"><input id="clear-token" type="checkbox"><span>Odstranit uložený token<small>Nejdřív zvol Vypnuto nebo Testování.</small></span></label></details>
-  </fieldset><div class="form-footer"><button id="save-bank" type="submit" disabled>Uložit banku</button><p id="bank-notice" class="message" role="status" aria-live="polite"></p></div></form>
-  <div class="toolbar" style="margin-top:18px"><button id="preview-bank" class="secondary" type="button" data-relay-preview="donation_duration_s">Vyzkoušet dobu za platbu</button></div><p class="help">Vyzkouší pouze sepnutí Betlému na rozepsanou dobu za platbu ze sekce Časy spínání. Neověřuje Fio ani neposílá bankovní požadavek. Použije uložený bezpečnostní limit.</p><p id="bank-test-notice" class="message" role="status" aria-live="polite"></p>
-</section>
-<section class="panel" id="access-settings">
-  <div class="section-heading"><div><span class="section-number">05 / SPRÁVA</span><h2>Heslo správce</h2><p class="muted">Mění pouze přihlášení do webu. Heslo Wi-Fi ani servisního AP se tím nezmění.</p></div><span id="access-dirty" class="dirty" hidden>Neuložené změny</span></div>
-  <form id="access-form" novalidate><fieldset class="form-body"><div class="settings-grid">
-    <label><span>Nové heslo správce</span><div class="secret-input"><input id="new-admin-password" type="password" data-secret required minlength="12" maxlength="96" autocomplete="new-password"><button type="button" class="reveal" data-show="new-admin-password" aria-controls="new-admin-password" aria-pressed="false">Zobrazit</button></div><p class="help">Alespoň 12 znaků.</p></label>
-    <label><span>Nové heslo znovu</span><input id="confirm-admin-password" type="password" data-secret required minlength="12" maxlength="96" autocomplete="new-password"><p class="help">Po uložení se přihlásíš novým heslem.</p></label>
-  </div></fieldset><div class="form-footer"><button id="save-access" type="submit" disabled>Změnit heslo správce</button><p id="access-notice" class="message" role="status" aria-live="polite"></p></div></form>
-</section>
-<footer>Nastavení zůstává uložené i po vypnutí. ESP musí mít trvalé napájení před relé. Spravuj zařízení v důvěryhodné místní síti.</footer>
-</div>
-</main>
-<script>
-'use strict';
-document.getElementById('ap-url').textContent=location.protocol+'//192.168.4.1';
-const $=id=>document.getElementById(id);
-const sections=['power','wifi','bank','access','lights'];
-const timeFields=['manual_duration_s','donation_duration_s','demo_minute','demo_duration_s','max_run_s'];
-const dirty=new Set(),saved=new Map(),busy=new Set();
-let config,settings,csrfToken='',pollTimer=null,simulationBuild=false,powerRunning=false,relayPreviewBusy=false;
-function message(id,text,error=false){const el=$(id);el.textContent=text;el.className='message '+(error?'error':'good');}
-function signature(section){return JSON.stringify([...$(section+'-form').querySelectorAll('input,select')].map(el=>[el.id,el.type==='checkbox'?el.checked:el.value]));}
-function updateDirty(section){if(signature(section)!==saved.get(section))dirty.add(section);else dirty.delete(section);$(section+'-dirty').hidden=!dirty.has(section);if(section==='lights')lightingPreviewButtons();$('save-'+section).disabled=busy.has(section)||!dirty.has(section)||(section==='power'&&powerRunning);}
-function clean(section){saved.set(section,signature(section));dirty.delete(section);updateDirty(section);}
-function setBusy(section,on){if(on)busy.add(section);else busy.delete(section);const form=$(section+'-form');form.querySelector('.form-body').disabled=on;form.setAttribute('aria-busy',String(on));const button=$('save-'+section);if(on){button.dataset.label=button.textContent;button.textContent='Ukládám…';}else{button.textContent=button.dataset.label||button.textContent;}updateDirty(section);}
-function resetSecrets(form){form.querySelectorAll('[data-secret]').forEach(el=>{el.value='';el.type='password';});form.querySelectorAll('[data-show]').forEach(el=>{el.textContent='Zobrazit';el.setAttribute('aria-pressed','false');});}
-function showLogin(text=''){clearTimeout(pollTimer);$('app').hidden=true;$('login-panel').hidden=false;csrfToken='';$('login-error').textContent=text;}
-class ApiError extends Error{constructor(status,text){super(text);this.status=status;}}
-async function api(path,method='GET',body){
-  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
-  try{
-    const headers=body?{'Content-Type':'application/json'}:{};
-    if(method!=='GET'&&csrfToken)headers['X-CSRF-Token']=csrfToken;
-    const response=await fetch(path,{method,headers,signal:controller.signal,credentials:'same-origin',body:body?JSON.stringify(body):undefined});
-    if(!response.ok){
-      if(response.status===401&&path!=='/api/login')showLogin('Přihlášení vypršelo. Přihlas se znovu.');
-      throw new ApiError(response.status,response.status===429?'Příliš mnoho pokusů. Počkej minutu a zkus to znovu.':response.status===400?'Zkontroluj vyplněné údaje.':'Uložení se nepodařilo. Zkus to znovu.');
-    }
-    return await response.json();
-  }catch(error){if(error instanceof ApiError)throw error;throw new ApiError(0,'Spojení s deskou se přerušilo. Zkontroluj připojení k síti.');}finally{clearTimeout(timeout);}
-}
-function duration(n){n=Number(n);if(!Number.isInteger(n)||n<1)return '';if(n%60===0)return (n/60)+' min';if(n>60)return Math.floor(n/60)+' min '+n%60+' s';return n+' s';}
-function powerHints(){const max=Number($('max_run_s').value)||3600;['manual_duration_s','donation_duration_s','demo_duration_s'].forEach(id=>$(id).max=max);$('manual-preview').textContent='Doba běhu: '+(duration($('manual_duration_s').value)||'—');$('interval-preview').textContent=($('demo_enabled').checked?'Každou hodinu v HH:':'Automatika je vypnutá. Nastaveno HH:')+String($('demo_minute').value).padStart(2,'0')+' na '+$('demo_duration_s').value+' s ('+(duration($('demo_duration_s').value)||'—')+').';const start=$('operating-start').value,end=$('operating-end').value;$('operating-preview').textContent=start&&end?(start===end?'Provoz 24 hodin denně.':'Provoz '+start+'–'+end+(end<start?' přes půlnoc.':'.')):'Zadej provozní dobu.';}
-function renderPower(c){timeFields.forEach(id=>$(id).value=c[id]);$('operating-start').value=lightTime(c.operating_start_minute);$('operating-end').value=lightTime(c.operating_end_minute);$('demo_enabled').checked=c.demo_enabled;$('run').textContent='Zapnout na '+duration(c.manual_duration_s);powerHints();clean('power');}
-function relayPreviewButtons(){document.querySelectorAll('[data-relay-preview]').forEach(button=>button.disabled=relayPreviewBusy||powerRunning||busy.has('power'));}
-async function previewRelay(button){if(relayPreviewBusy||powerRunning||!config)return;const field=$(button.dataset.relayPreview),seconds=field.valueAsNumber,notice=button.id==='preview-bank'?'bank-test-notice':'power-test-notice';if(!Number.isInteger(seconds)||seconds<1||seconds>config.max_run_s){message(notice,'Zadej délku od 1 do '+config.max_run_s+' s. Zkouška používá uložený bezpečnostní limit.',true);return;}relayPreviewBusy=true;relayPreviewButtons();try{await api('/api/preview','POST',{duration_s:seconds});message(notice,'Zkouška běží '+seconds+' s ('+duration(seconds)+'). Použita rozepsaná délka; nastavení a pozastavení automatiky se nemění.');}catch(error){message(notice,error.status===409?'Betlém už běží. Nejdřív ho zastav.':error.message,true);}finally{relayPreviewBusy=false;relayPreviewButtons();}}
-document.querySelectorAll('[data-relay-preview]').forEach(button=>button.onclick=()=>previewRelay(button));
-function renderWifi(s){$('wifi-ssid').value=s.wifi_ssid;$('wifi-open').checked=s.wifi_open;resetSecrets($('wifi-form'));$('wifi-password-info').textContent=s.wifi_password_set?'Heslo je uložené. Prázdné pole ho ponechá.':'Zadej heslo vybrané sítě, nebo označ otevřenou síť.';wifiMode();clean('wifi');}
-function wifiMode(){$('wifi-password').disabled=$('wifi-open').checked;}
-function bankMode(){const mode=$('bank-mode').value;$('mock-fields').hidden=mode!=='mock';$('mock-fields').disabled=mode!=='mock';$('production-fields').hidden=mode!=='production';$('production-fields').disabled=mode!=='production';$('bank-mode-help').textContent={disabled:'Automatické spouštění za platby je vypnuté. Ruční spuštění a ukázky fungují dál.',mock:'Pro vyzkoušení plateb bez banky. Python server musí být dosažitelný z místní sítě.',production:'Zařízení kontroluje příchozí platby přes zabezpečené API Fio.'}[mode];}
-function renderBank(s){$('bank-mode').value=s.bank_mode;$('mock-url').value=s.mock_url;$('production-armed').checked=s.production_armed;$('clear-token').checked=false;resetSecrets($('bank-form'));$('token-info').textContent=s.bank_token_set?'Token je uložený. Prázdné pole ho ponechá.':'Vlož 64znakový read-only token ze svého Fio bankovnictví.';$('stored-token-options').hidden=!s.bank_token_set;bankMode();clean('bank');}
-function renderAccess(){resetSecrets($('access-form'));clean('access');}
-const lightPins=[4,5,6,7,8,9,10,11,1,2,12,15,16,17,18,21,38,47];
-let lightingConfig=null,lightingPreviewBusy=false;
-const lightNumberFields=['brightness','min_brightness','period_ms','on_ms','off_ms','delay_s','early_off_s','fade_in_s','fade_out_s'];
-function lightTime(n){return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}
-function lightMinute(value){const parts=value.split(':').map(Number);return parts.length===2?parts[0]*60+parts[1]:NaN;}
-function lightField(id,key,label,min,max){return '<label><span>'+label+'</span><input id="light-'+id+'-'+key+'" type="number" min="'+min+'" max="'+max+'" step="1" required></label>';}
-function renderLights(c){
-  lightingConfig=c;$('lights-enabled').checked=c.enabled;$('lights-start').value=lightTime(c.start_minute);$('lights-end').value=lightTime(c.end_minute);
-  const open=new Set([...document.querySelectorAll('.light-channel[open]')].map(el=>el.id));
-  $('light-channels').innerHTML=c.channels.map(ch=>{const i=ch.id;return '<details class="light-channel" id="light-'+i+'"'+(open.has('light-'+i)?' open':'')+'><summary><span class="light-title" id="light-'+i+'-title"></span><small id="light-'+i+'-output">Výstup: —</small></summary><div class="settings-grid">'+
-    '<label class="check wide"><input id="light-'+i+'-enabled" type="checkbox"><span>Zapnout toto světlo</span></label><label><span>Název světla</span><input id="light-'+i+'-name" maxlength="39" required></label><label><span>Výstupní GPIO</span><select id="light-'+i+'-pin">'+lightPins.map(pin=>'<option value="'+pin+'">GPIO '+pin+'</option>').join('')+'</select><p class="help">Výběr obsazeného pinu prohodí výstupy obou světel.</p></label><label><span>Efekt</span><select id="light-'+i+'-effect"><option value="steady">Stálé světlo</option><option value="blink">Blikání</option><option value="breathe">Plynulé dýchání</option><option value="candle">Svíčka</option></select></label>'+lightField(i,'brightness','Jas · %',0,100)+
-    '<fieldset class="wide light-min"><div class="settings-grid">'+lightField(i,'min_brightness','Nejnižší jas · %',0,100)+'</div></fieldset><fieldset class="wide light-period"><div class="settings-grid">'+lightField(i,'period_ms','Délka cyklu · ms',200,60000)+'</div></fieldset><fieldset class="wide light-blink"><div class="settings-grid">'+lightField(i,'on_ms','Doba svícení · ms',100,60000)+lightField(i,'off_ms','Doba zhasnutí · ms',100,60000)+'</div></fieldset></div><details><summary>Časování a plynulé rozsvícení</summary><div class="settings-grid">'+lightField(i,'delay_s','Zpoždění po začátku · s',0,86399)+lightField(i,'early_off_s','Zhasnout před koncem · s',0,86399)+lightField(i,'fade_in_s','Plynulé rozsvícení · s',0,3600)+lightField(i,'fade_out_s','Plynulé zhasnutí · s',0,3600)+'</div></details><div class="toolbar"><button type="button" class="secondary" id="light-'+i+'-preview" data-light-preview="'+i+'">Vyzkoušet toto světlo · 10 s</button></div></details>';}).join('');
-  c.channels.forEach(ch=>{const prefix='light-'+ch.id+'-';$(prefix+'name').value=ch.name;$(prefix+'enabled').checked=ch.enabled;$(prefix+'pin').value=ch.pin;$(prefix+'effect').value=ch.effect;lightNumberFields.forEach(key=>$(prefix+key).value=ch[key]);$(prefix+'pin').dataset.previous=ch.pin;lightEffect(ch.id);});
-  clean('lights');
-}
-function lightEffect(id){const root=$('light-'+id),prefix='light-'+id+'-',effect=$(prefix+'effect').value;if((effect==='steady'||effect==='blink')&&Number($(prefix+'min_brightness').value)>Number($(prefix+'brightness').value))$(prefix+'min_brightness').value=$(prefix+'brightness').value;[['.light-min',effect==='breathe'||effect==='candle'],['.light-period',effect==='breathe'||effect==='candle'],['.light-blink',effect==='blink']].forEach(([selector,show])=>{const el=root.querySelector(selector);el.hidden=!show;el.disabled=!show;});root.querySelector('.light-period label span').textContent=effect==='candle'?'Rychlost mihotání · ms (méně = rychleji)':'Délka cyklu · ms';$(prefix+'title').textContent=($(prefix+'name').value||'Světlo '+(id+1))+' · GPIO '+$(prefix+'pin').value+($(prefix+'enabled').checked?' · zapnuto':' · vypnuto');}
-function lightingPreviewButtons(){document.querySelectorAll('[data-light-preview],#preview-lights').forEach(button=>button.disabled=!lightingConfig||dirty.has('lights')||busy.has('lights')||lightingPreviewBusy);$('stop-lights-preview').disabled=lightingPreviewBusy;}
-function lightingPayload(){return {version:1,enabled:$('lights-enabled').checked,start_minute:lightMinute($('lights-start').value),end_minute:lightMinute($('lights-end').value),channels:lightingConfig.channels.map(ch=>{const prefix='light-'+ch.id+'-',next={id:ch.id,name:$(prefix+'name').value,pin:Number($(prefix+'pin').value),enabled:$(prefix+'enabled').checked,effect:$(prefix+'effect').value};lightNumberFields.forEach(key=>next[key]=Number($(prefix+key).value));return next;})};}
-function validateLights(){
-  const form=$('lights-form');form.querySelectorAll('input,select').forEach(el=>el.setCustomValidity(''));
-  const next=lightingPayload(),windowS=((next.end_minute-next.start_minute+1440)%1440)*60;
-  if(!windowS)$('lights-end').setCustomValidity('Začátek a konec se musí lišit.');
-  next.channels.forEach(ch=>{const prefix='light-'+ch.id+'-';lightNumberFields.forEach(key=>{const el=$(prefix+key),value=el.valueAsNumber;if(!Number.isInteger(value)||value<Number(el.min)||value>Number(el.max))$(prefix+'effect').setCustomValidity('Zkontroluj '+el.closest('label').querySelector('span').textContent+' ('+el.min+' až '+el.max+').');});if(new TextEncoder().encode(ch.name).length>39)$(prefix+'name').setCustomValidity('Název může mít nejvýše 39 bajtů.');if(ch.min_brightness>ch.brightness)$(prefix+'brightness').setCustomValidity('Jas musí být alespoň tak vysoký jako nejnižší jas.');const effective=windowS-ch.delay_s-ch.early_off_s;if(effective<=0)$(prefix+'delay_s').setCustomValidity('Zpoždění a předčasné zhasnutí musí být kratší než denní rozvrh.');if(ch.fade_in_s+ch.fade_out_s>effective)$(prefix+'fade_in_s').setCustomValidity('Plynulé rozsvícení a zhasnutí se musí vejít do doby svícení.');});
-  // Reveal invalid fields before browser validation tries to focus them.
-  form.querySelectorAll('input:invalid,select:invalid').forEach(el=>{let parent=el.parentElement;while(parent&&parent!==form){if(parent.tagName==='DETAILS')parent.open=true;parent=parent.parentElement;}});
-  return form.reportValidity();
-}
-function lightingStatus(s){if(!s)return;$('lights-status').textContent=!s.clock_valid?'Čekám na synchronizaci času. Automatické osvětlení je zhasnuté.':!s.enabled?'Automatické osvětlení je vypnuté.':s.schedule_active?'Denní rozvrh je právě aktivní.':'Mimo denní rozvrh · světla jsou zhasnutá.';$('lights-preview-status').textContent=s.preview_remaining_s>0?'Zkouška '+(s.preview_channel===-1?'zapnutých světel':'světla '+(s.preview_channel+1))+' · zbývá '+s.preview_remaining_s+' s.':'Zkouška neběží.';(s.channels||[]).forEach(ch=>{const el=$('light-'+ch.id+'-output');if(el)el.textContent='Výstup: '+ch.brightness+' %';});}
-$('lights-form').addEventListener('input',e=>{const match=e.target.id.match(/^light-(\d+)-/);if(match)lightEffect(Number(match[1]));});
-$('lights-form').addEventListener('change',e=>{const match=e.target.id.match(/^light-(\d+)-pin$/);if(match){const old=e.target.dataset.previous,next=e.target.value;document.querySelectorAll('#light-channels select[id$="-pin"]').forEach(el=>{if(el!==e.target&&el.value===next){el.value=old;el.dataset.previous=old;lightEffect(Number(el.id.split('-')[1]));}});e.target.dataset.previous=next;lightEffect(Number(match[1]));updateDirty('lights');}});
-$('lights-form').onsubmit=async e=>{e.preventDefault();if(busy.has('lights')||!lightingConfig||!validateLights())return;const next=lightingPayload();setBusy('lights',true);try{await api('/api/lights','PUT',next);lightingConfig={...next,allowed_pins:lightPins};clean('lights');message('lights-notice','Uloženo. Nové osvětlení používá denní rozvrh.');}catch(error){message('lights-notice',error.message,true);}finally{setBusy('lights',false);}};
-async function previewLights(id){if(lightingPreviewBusy||dirty.has('lights')||busy.has('lights')||!lightingConfig)return;lightingPreviewBusy=true;lightingPreviewButtons();try{await api('/api/lights/preview','POST',{channel_id:id,duration_s:10});message('lights-notice','Zkouška uloženého osvětlení běží 10 sekund.');}catch(error){message('lights-notice',error.message,true);}finally{lightingPreviewBusy=false;lightingPreviewButtons();}}
-$('preview-lights').onclick=()=>previewLights(-1);
-$('light-channels').addEventListener('click',e=>{const button=e.target.closest('[data-light-preview]');if(button)previewLights(Number(button.dataset.lightPreview));});
-$('stop-lights-preview').onclick=async()=>{lightingPreviewBusy=true;lightingPreviewButtons();try{await api('/api/lights/preview/stop','POST',{});message('lights-notice','Zkouška ukončena. Denní automatika obnovena.');}catch(error){message('lights-notice',error.message,true);}finally{lightingPreviewBusy=false;lightingPreviewButtons();}};
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>LEGO Betlém · ovládání</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #101a1e;
+        --card: #19272d;
+        --input: #101e24;
+        --line: #344b55;
+        --text: #edf3ef;
+        --muted: #a9bdc4;
+        --green: #a2e5b9;
+        --amber: #f3ca75;
+        --red: #ffb2a8;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 90px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1060px;
+        margin: auto;
+        padding: 32px 24px 48px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+      h1 {
+        font-size: 30px;
+        letter-spacing: -0.8px;
+        line-height: 1.2;
+        margin-bottom: 6px;
+      }
+      h2 {
+        font-size: 21px;
+        letter-spacing: -0.3px;
+        line-height: 1.3;
+        margin-bottom: 8px;
+      }
+      h3 {
+        font-size: 15px;
+        margin-bottom: 8px;
+      }
+      p {
+        margin-bottom: 16px;
+      }
+      .muted,
+      small,
+      .help {
+        color: var(--muted);
+      }
+      small,
+      .help {
+        font-size: 13px;
+      }
+      .help {
+        margin: 7px 0 0;
+        line-height: 1.5;
+      }
+      .eyebrow {
+        text-transform: uppercase;
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: 1.5px;
+        color: var(--green);
+        margin-bottom: 8px;
+      }
+      header,
+      .head,
+      .toolbar,
+      .section-heading,
+      .form-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      header {
+        margin-bottom: 26px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .brand-mark {
+        width: 46px;
+        height: 46px;
+        display: grid;
+        place-items: center;
+        border-radius: 14px;
+        background: #294737;
+        color: var(--green);
+        font-size: 25px;
+        font-weight: 750;
+      }
+      .toolbar {
+        justify-content: flex-start;
+        gap: 10px;
+      }
+      .section-nav {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: flex;
+        gap: 6px;
+        padding: 10px 0;
+        margin: 0 0 22px;
+        background: var(--bg);
+        border-bottom: 1px solid var(--line);
+        overflow-x: auto;
+      }
+      .section-nav a {
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 14px;
+        white-space: nowrap;
+        padding: 9px 13px;
+        border-radius: 8px;
+      }
+      .section-nav a:hover,
+      .section-nav a:focus-visible {
+        background: #2b414b;
+        color: var(--text);
+      }
+      .panel {
+        padding: 25px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        margin-bottom: 20px;
+      }
+      .section-heading {
+        align-items: flex-start;
+        margin-bottom: 20px;
+      }
+      .section-heading p {
+        max-width: 700px;
+        margin-bottom: 0;
+      }
+      .section-number {
+        color: var(--green);
+        font:
+          600 12px/1.5 ui-monospace,
+          monospace;
+        display: block;
+        margin-bottom: 7px;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12px;
+        font-weight: 650;
+        padding: 6px 10px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .badge.good {
+        color: var(--green);
+        background: #213c31;
+        border-color: #385f49;
+      }
+      .badge.warn {
+        color: var(--amber);
+        background: #382f20;
+        border-color: #665335;
+      }
+      .badge.bad {
+        color: var(--red);
+      }
+      .dirty {
+        color: var(--amber);
+        font-size: 12px;
+        font-weight: 650;
+      }
+      .status-line {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--muted);
+        flex-shrink: 0;
+      }
+      .dot.good {
+        background: var(--green);
+        box-shadow: 0 0 0 4px #a2e5b915;
+      }
+      .dot.warn {
+        background: var(--amber);
+      }
+      button {
+        border: 1px solid transparent;
+        background: var(--green);
+        color: #102b1b;
+        border-radius: 9px;
+        padding: 11px 17px;
+        font:
+          650 14px/1.4 system-ui,
+          sans-serif;
+        cursor: pointer;
+        min-height: 44px;
+      }
+      button:hover:enabled {
+        filter: brightness(1.07);
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .secondary {
+        background: #2b414b;
+        border-color: #425d67;
+        color: var(--text);
+      }
+      .stop {
+        background: #4c2b2a;
+        border-color: #78504a;
+        color: var(--red);
+      }
+      a {
+        color: var(--green);
+        overflow-wrap: anywhere;
+      }
+      :focus-visible {
+        outline: 2px solid var(--green);
+        outline-offset: 4px;
+      }
+      .settings-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+      }
+      .wide {
+        grid-column: 1/-1;
+      }
+      label {
+        display: block;
+        font-size: 14px;
+        font-weight: 550;
+      }
+      label > span:first-child {
+        display: block;
+        margin-bottom: 8px;
+      }
+      input,
+      select {
+        width: 100%;
+        min-width: 0;
+        min-height: 44px;
+        background: var(--input);
+        color: var(--text);
+        border: 1px solid #47616c;
+        border-radius: 8px;
+        padding: 10px 12px;
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+      }
+      input:disabled {
+        opacity: 0.55;
+      }
+      input[type='checkbox'] {
+        width: 18px;
+        height: 18px;
+        min-height: 18px;
+        accent-color: var(--green);
+        flex-shrink: 0;
+      }
+      .check {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 14px;
+        font-weight: 450;
+      }
+      .check input {
+        margin: 3px 0 0;
+      }
+      .check span {
+        margin: 0 !important;
+      }
+      .check small {
+        display: block;
+        margin-top: 3px;
+        font-weight: 400;
+      }
+      .secret-input {
+        display: flex;
+        gap: 7px;
+      }
+      .secret-input input {
+        flex: 1;
+        width: 0;
+      }
+      .reveal {
+        padding: 7px 10px;
+        min-width: 75px;
+        background: transparent;
+        border-color: var(--line);
+        color: var(--muted);
+        font-weight: 450;
+        font-size: 12px;
+      }
+      fieldset {
+        border: 0;
+        padding: 0;
+        margin: 0;
+        min-width: 0;
+      }
+      fieldset:disabled .help {
+        opacity: 0.7;
+      }
+      .inset {
+        padding: 16px 18px;
+        background: #132127;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        margin-bottom: 20px;
+      }
+      .inset p:last-child {
+        margin-bottom: 0;
+      }
+      .inset .help {
+        margin-top: 5px;
+      }
+      .callout {
+        padding: 13px 16px;
+        border-left: 3px solid var(--green);
+        background: #20362e;
+        border-radius: 0 7px 7px 0;
+        color: #c6e9d1;
+        font-size: 13px;
+      }
+      .callout.warn {
+        border-color: var(--amber);
+        background: #342d20;
+        color: #edd5a4;
+      }
+      .form-footer {
+        border-top: 1px solid var(--line);
+        padding-top: 18px;
+        margin-top: 22px;
+        justify-content: flex-start;
+        gap: 14px;
+      }
+      .message {
+        font-size: 14px;
+        white-space: pre-line;
+        flex: 1;
+        margin: 0;
+        min-width: 180px;
+      }
+      .message.good {
+        color: var(--green);
+      }
+      .message.error {
+        color: var(--red);
+      }
+      details {
+        margin-top: 20px;
+        border-top: 1px solid var(--line);
+        padding-top: 16px;
+      }
+      summary {
+        cursor: pointer;
+        font-size: 14px;
+        color: var(--muted);
+        padding: 3px 0;
+      }
+      details[open] > summary {
+        margin-bottom: 17px;
+      }
+      .overview {
+        border-color: #405c51;
+      }
+      .overview h2 {
+        font-size: 25px;
+        margin: 0;
+      }
+      .remaining {
+        font:
+          600 36px/1 ui-monospace,
+          monospace;
+        letter-spacing: -1px;
+        color: var(--green);
+      }
+      .overview-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin: 22px 0;
+      }
+      .overview-tile {
+        padding: 15px 17px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #142229;
+      }
+      .tile-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--muted);
+        margin-bottom: 7px;
+      }
+      .overview-tile strong {
+        font-size: 14px;
+        font-weight: 550;
+      }
+      .section-note {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 13px;
+        margin-bottom: 0;
+      }
+      .login {
+        max-width: 430px;
+        margin: 60px auto;
+      }
+      .login .brand-mark {
+        margin-bottom: 20px;
+      }
+      .login button[type='submit'] {
+        width: 100%;
+        margin-top: 18px;
+      }
+      .login .secret-input {
+        margin-top: 8px;
+      }
+      footer {
+        font-size: 12px;
+        color: var(--muted);
+        text-align: center;
+        padding-top: 4px;
+      }
+      .connection-off {
+        color: var(--amber);
+      }
+      .light-channel {
+        margin-top: 12px;
+        padding: 14px 16px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #142229;
+      }
+      .light-channel > summary {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+        color: var(--text);
+      }
+      .light-channel > summary .light-title {
+        flex: 1;
+        min-width: 100px;
+        overflow-wrap: anywhere;
+      }
+      .light-channel > summary small {
+        font-weight: 400;
+      }
+      .light-channel .settings-grid {
+        gap: 16px;
+      }
+      .light-channel .toolbar {
+        margin-top: 18px;
+      }
+      @media (max-width: 650px) {
+        main {
+          padding: 22px 14px 32px;
+        }
+        h1 {
+          font-size: 25px;
+        }
+        .brand-mark {
+          width: 40px;
+          height: 40px;
+        }
+        .panel {
+          padding: 19px 16px;
+          border-radius: 12px;
+        }
+        .settings-grid {
+          grid-template-columns: 1fr;
+          gap: 17px;
+        }
+        .wide {
+          grid-column: auto;
+        }
+        .section-heading {
+          gap: 9px;
+        }
+        .overview-grid {
+          grid-template-columns: 1fr;
+        }
+        .remaining {
+          font-size: 30px;
+        }
+        .form-footer {
+          align-items: stretch;
+          flex-direction: column;
+        }
+        .form-footer button {
+          width: 100%;
+        }
+        .message {
+          min-width: 0;
+        }
+        .toolbar button {
+          flex: 1;
+        }
+        .overview h2 {
+          font-size: 22px;
+        }
+        .section-nav a {
+          padding: 9px 11px;
+        }
+        .login {
+          margin: 28px auto;
+        }
+        .header-actions {
+          gap: 8px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section id="login-panel" class="panel login">
+        <div class="brand-mark" aria-hidden="true">B</div>
+        <p class="eyebrow">Místní ovládání</p>
+        <h1>LEGO Betlém</h1>
+        <p class="muted">Přihlas se heslem dodaným se zařízením nebo svým heslem správce.</p>
+        <form id="login-form">
+          <label for="admin-password">Heslo správce</label>
+          <div class="secret-input">
+            <input
+              id="admin-password"
+              type="password"
+              data-secret
+              autocomplete="current-password"
+              required
+              maxlength="96"
+            /><button
+              type="button"
+              class="reveal"
+              data-show="admin-password"
+              aria-controls="admin-password"
+              aria-pressed="false"
+            >
+              Zobrazit
+            </button>
+          </div>
+          <button type="submit">Přihlásit</button>
+        </form>
+        <p id="login-error" class="message error" role="alert" style="margin-top: 14px"></p>
+      </section>
+      <div id="app" hidden>
+        <header>
+          <div class="brand">
+            <div class="brand-mark" aria-hidden="true">B</div>
+            <div>
+              <h1>LEGO Betlém</h1>
+              <div class="muted" style="font-size: 13px">Ovládání a nastavení</div>
+            </div>
+          </div>
+          <div class="toolbar header-actions">
+            <span id="dry" class="badge">Připojuji…</span
+            ><button id="logout" class="secondary">Odhlásit</button>
+          </div>
+        </header>
+        <nav class="section-nav" aria-label="Sekce ovládání">
+          <a href="#overview">Přehled</a><a href="#power-settings">Časy spínání</a
+          ><a href="#lights-settings">Osvětlení</a><a href="#wifi-settings">Wi-Fi</a
+          ><a href="#bank-settings">Fio banka</a><a href="#access-settings">Přístup</a>
+        </nav>
+        <section class="panel overview" id="overview" aria-labelledby="state">
+          <div class="head">
+            <div class="status-line">
+              <span id="power-dot" class="dot" aria-hidden="true"></span>
+              <h2 id="state">Zjišťuji stav…</h2>
+            </div>
+            <strong id="remaining" class="remaining" aria-live="off"></strong>
+          </div>
+          <p id="next-demo" class="section-note"></p>
+          <p id="operating-status" class="section-note"></p>
+          <div class="overview-grid">
+            <div class="overview-tile">
+              <div class="tile-label">Připojení</div>
+              <strong id="network-overview">Zjišťuji stav…</strong>
+            </div>
+            <div class="overview-tile">
+              <div class="tile-label">Platby</div>
+              <strong id="bank-overview">Zjišťuji stav…</strong>
+            </div>
+          </div>
+          <div class="inset" id="device-clock">
+            <div class="head">
+              <div>
+                <div class="tile-label">Čas zařízení · Praha</div>
+                <strong id="clock-time">Čekám na čas…</strong>
+              </div>
+              <span id="clock-zone" class="badge">Europe/Prague</span>
+            </div>
+            <p id="clock-detail" class="help" role="status"></p>
+          </div>
+          <p id="donation" hidden></p>
+          <div class="toolbar">
+            <button id="run">Zapnout Betlém</button
+            ><button id="stop" class="stop">Vypnout a pozastavit</button
+            ><button id="resume" class="secondary">Obnovit automatiku</button>
+          </div>
+          <p id="action-notice" class="message" role="status" style="margin-top: 14px"></p>
+          <p class="section-note">
+            Pozastavení zablokuje pravidelné ukázky i spouštění za platby. Automatiku obnovíš tlačítkem výše
+            nebo ručním zapnutím.
+          </p>
+        </section>
+        <section class="panel" id="power-settings">
+          <div class="section-heading">
+            <div>
+              <span class="section-number">01 / PROVOZ</span>
+              <h2>Časy spínání</h2>
+              <p class="muted">
+                Provozní doba omezuje hodinovou automatiku a platby. Ruční spuštění a zkoušky fungují i mimo
+                ni. Osvětlení má vlastní rozvrh.
+              </p>
+            </div>
+            <span id="power-dirty" class="dirty" hidden>Neuložené změny</span>
+          </div>
+          <form id="power-form" novalidate>
+            <fieldset class="form-body">
+              <div class="settings-grid">
+                <label
+                  ><span>Provoz Betlému od · HH:MM</span><input id="operating-start" type="time" required
+                /></label>
+                <label
+                  ><span>Provoz Betlému do · HH:MM</span><input id="operating-end" type="time" required />
+                  <p class="help" id="operating-preview"></p
+                ></label>
+                <label
+                  ><span>Ruční spuštění · sekundy (s)</span
+                  ><input id="manual_duration_s" type="number" min="1" max="3600" step="1" required />
+                  <p class="help" id="manual-preview"></p
+                ></label>
+                <label
+                  ><span>Za jednu příchozí platbu · sekundy (s)</span
+                  ><input id="donation_duration_s" type="number" min="1" max="3600" step="1" required />
+                  <p class="help">
+                    Další platba v provozní době prodlouží běh. Mimo provozní dobu se platba zaznamená, ale
+                    běh se neodkládá na později.
+                  </p></label
+                >
+                <label
+                  ><span>Nejvyšší zbývající doba · sekundy (s)</span
+                  ><input id="max_run_s" type="number" min="1" max="3600" step="1" required />
+                  <p class="help">Společný limit pro všechny délky spuštění.</p></label
+                >
+                <div>
+                  <label class="check" style="margin-top: 6px"
+                    ><input id="demo_enabled" type="checkbox" /><span
+                      >Hodinová automatika<small>Jedno spuštění každou hodinu v provozní době.</small></span
+                    ></label
+                  >
+                </div>
+                <label
+                  ><span>Minuta v hodině · min (0–59)</span
+                  ><input id="demo_minute" type="number" min="0" max="59" step="1" required />
+                  <p class="help" id="interval-preview"></p
+                ></label>
+                <label
+                  ><span>Délka hodinového spuštění · sekundy (s)</span
+                  ><input id="demo_duration_s" type="number" min="1" max="3600" step="1" required />
+                  <p class="help">Ukázka během jiného běhu se přeskočí.</p></label
+                >
+              </div>
+            </fieldset>
+            <div class="form-footer">
+              <button id="save-power" type="submit" disabled>Uložit časy</button>
+              <p id="power-notice" class="message" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+          <div class="toolbar" style="margin-top: 18px">
+            <button
+              id="preview-manual"
+              class="secondary"
+              type="button"
+              data-relay-preview="manual_duration_s"
+            >
+              Vyzkoušet ruční dobu</button
+            ><button id="preview-hourly" class="secondary" type="button" data-relay-preview="demo_duration_s">
+              Vyzkoušet hodinovou dobu</button
+            ><button
+              id="preview-donation"
+              class="secondary"
+              type="button"
+              data-relay-preview="donation_duration_s"
+            >
+              Vyzkoušet dobu za platbu
+            </button>
+          </div>
+          <p class="help">
+            Zkouška použije rozepsanou délku v sekundách a uložený bezpečnostní limit. Nic neukládá, nezapíná
+            hodinovou automatiku a nemění její pozastavení. Zastavíš ji tlačítkem „Vypnout a pozastavit“ v
+            přehledu.
+          </p>
+          <p id="power-test-notice" class="message" role="status" aria-live="polite"></p>
+          <p class="section-note">
+            Provozní časy jsou v Praze, včetně automatického letního a zimního času. Stejný začátek a konec
+            znamená 24 hodin; konec může být po půlnoci. Na konci provozní doby se automatický i placený běh
+            ukončí. Časy zahrnují i náběh Arduino Mega. Před uložením musí být napájení jednotky vypnuté.
+          </p>
+        </section>
+        <section class="panel" id="lights-settings">
+          <div class="section-heading">
+            <div>
+              <span class="section-number">02 / OSVĚTLENÍ</span>
+              <h2>Osvětlení</h2>
+              <p class="muted">
+                Samostatné osvětlení s denním rozvrhem v pražském čase. Rozbal světlo pro úpravu jeho efektu a
+                výstupu.
+              </p>
+            </div>
+            <span id="lights-dirty" class="dirty" hidden>Neuložené změny</span>
+          </div>
+          <div class="inset">
+            <strong id="lights-status" role="status">Zjišťuji stav osvětlení…</strong>
+            <p id="lights-preview-status" class="help"></p>
+          </div>
+          <form id="lights-form" novalidate>
+            <fieldset class="form-body">
+              <div class="settings-grid">
+                <label class="check wide"
+                  ><input id="lights-enabled" type="checkbox" /><span
+                    >Zapnout automatické osvětlení</span
+                  ></label
+                >
+                <label
+                  ><span>Rozsvítit v · HH:MM</span><input id="lights-start" type="time" required
+                /></label>
+                <label
+                  ><span>Zhasnout v · HH:MM</span><input id="lights-end" type="time" required />
+                  <p class="help">Konec může být po půlnoci. Začátek a konec se musí lišit.</p></label
+                >
+              </div>
+              <div id="light-channels"></div>
+            </fieldset>
+            <div class="form-footer">
+              <button id="save-lights" type="submit" disabled>Uložit osvětlení</button>
+              <p id="lights-notice" class="message" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+          <div class="toolbar" style="margin-top: 18px">
+            <button id="preview-lights" class="secondary" type="button">
+              Vyzkoušet zapnutá světla · 10 s</button
+            ><button id="stop-lights-preview" class="secondary" type="button">Ukončit zkoušku</button>
+          </div>
+          <p class="help" id="lights-preview-help">
+            Zkouška používá uložené nastavení. Před zkouškou ulož změny osvětlení. Po 10 sekundách se obnoví
+            automatika.
+          </p>
+        </section>
+        <section class="panel" id="wifi-settings">
+          <div class="section-heading">
+            <div>
+              <span class="section-number">03 / PŘIPOJENÍ</span>
+              <h2>Wi-Fi</h2>
+              <p class="muted">
+                Připoj zařízení do místní sítě. Uložení tohoto bloku nemění nastavení banky.
+              </p>
+            </div>
+            <span id="wifi-dirty" class="dirty" hidden>Neuložené změny</span>
+          </div>
+          <div class="inset">
+            <div class="head">
+              <strong id="network-info">Zjišťuji připojení…</strong
+              ><span id="wifi-badge" class="badge">Čekám</span>
+            </div>
+            <p class="help" id="network-detail"></p>
+            <p class="help" id="network-address" hidden>
+              Web v místní síti: <a id="wifi-address" href="#" target="_blank" rel="noopener noreferrer"></a>
+            </p>
+          </div>
+          <form id="wifi-form" novalidate>
+            <fieldset class="form-body">
+              <div class="settings-grid">
+                <label
+                  ><span>Název sítě (SSID)</span
+                  ><input
+                    id="wifi-ssid"
+                    maxlength="32"
+                    autocomplete="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                  />
+                  <p class="help">Použij 2,4GHz Wi-Fi. Prázdný název ponechá jen servisní AP.</p></label
+                >
+                <label
+                  ><span>Heslo Wi-Fi</span>
+                  <div class="secret-input">
+                    <input
+                      id="wifi-password"
+                      type="password"
+                      data-secret
+                      maxlength="63"
+                      autocomplete="new-password"
+                    /><button
+                      type="button"
+                      class="reveal"
+                      data-show="wifi-password"
+                      aria-controls="wifi-password"
+                      aria-pressed="false"
+                    >
+                      Zobrazit
+                    </button>
+                  </div>
+                  <p class="help" id="wifi-password-info"></p
+                ></label>
+                <label class="check wide"
+                  ><input id="wifi-open" type="checkbox" /><span>Jde o otevřenou síť bez hesla</span></label
+                >
+              </div>
+              <details>
+                <summary>Servisní síť Betlem-AP</summary>
+                <p class="help" style="margin-bottom: 14px">
+                  Při nedostupné Wi-Fi se zpřístupní automaticky. Za běhu ji můžeš otevřít také podržením BOOT
+                  na 3 sekundy. Web má adresu <span id="ap-url">192.168.4.1</span>.
+                </p>
+                <label
+                  ><span>Nové heslo servisního AP</span>
+                  <div class="secret-input">
+                    <input
+                      id="ap-password"
+                      type="password"
+                      data-secret
+                      minlength="12"
+                      maxlength="63"
+                      autocomplete="new-password"
+                    /><button
+                      type="button"
+                      class="reveal"
+                      data-show="ap-password"
+                      aria-controls="ap-password"
+                      aria-pressed="false"
+                    >
+                      Zobrazit
+                    </button>
+                  </div>
+                  <p class="help">Alespoň 12 znaků. Prázdné pole ponechá současné heslo AP.</p></label
+                >
+              </details>
+            </fieldset>
+            <div class="form-footer">
+              <button id="save-wifi" type="submit" disabled>Uložit Wi-Fi</button>
+              <p id="wifi-notice" class="message" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+          <div class="toolbar" style="margin-top: 18px">
+            <button id="test-wifi" class="secondary" type="button">Ověřit připojení Wi-Fi</button>
+          </div>
+          <p class="section-note">
+            Ověření pouze obnoví stav uloženého připojení, rozepsané údaje se nepoužijí. Servisní AP při
+            nastavování zůstává dostupné. Když telefon automaticky přepne síť, připoj ho zpět k Betlem-AP a
+            otevři 192.168.4.1. Pokud AP nevidíš, podrž BOOT na 3 sekundy.
+          </p>
+        </section>
+        <section class="panel" id="bank-settings">
+          <div class="section-heading">
+            <div>
+              <span class="section-number">04 / PLATBY</span>
+              <h2>Fio banka</h2>
+              <p class="muted">Vyber testovací server nebo skutečný účet. Uložení banky nemění Wi-Fi.</p>
+            </div>
+            <span id="bank-dirty" class="dirty" hidden>Neuložené změny</span>
+          </div>
+          <div class="inset">
+            <div class="head">
+              <strong id="bank">Zjišťuji stav banky…</strong><span id="bank-badge" class="badge">Čekám</span>
+            </div>
+            <p class="help" id="bank-detail"></p>
+          </div>
+          <form id="bank-form" novalidate>
+            <fieldset class="form-body">
+              <label
+                ><span>Režim banky</span
+                ><select id="bank-mode">
+                  <option value="disabled">Vypnuto</option>
+                  <option value="mock">Testování · Python mock</option>
+                  <option value="production">Skutečný účet · Fio</option>
+                </select></label
+              >
+              <p class="help" id="bank-mode-help" style="margin-bottom: 20px"></p>
+              <fieldset id="mock-fields" hidden disabled>
+                <label
+                  ><span>Adresa testovacího serveru</span
+                  ><input
+                    id="mock-url"
+                    type="url"
+                    maxlength="255"
+                    placeholder="http://192.168.1.42:8081/v1/rest/last/mock-token/transactions.json"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                  <p class="help">
+                    Použij IP počítače se spuštěným mockem. Na fyzické desce nepoužívej localhost.
+                  </p></label
+                >
+              </fieldset>
+              <fieldset id="production-fields" hidden disabled>
+                <label
+                  ><span>Read-only token Fio</span>
+                  <div class="secret-input">
+                    <input
+                      id="bank-token"
+                      type="password"
+                      data-secret
+                      maxlength="64"
+                      pattern="[A-Za-z0-9]{64}"
+                      autocomplete="new-password"
+                      spellcheck="false"
+                    /><button
+                      type="button"
+                      class="reveal"
+                      data-show="bank-token"
+                      aria-controls="bank-token"
+                      aria-pressed="false"
+                    >
+                      Zobrazit
+                    </button>
+                  </div>
+                  <p class="help" id="token-info"></p
+                ></label>
+                <label class="check" style="margin-top: 20px"
+                  ><input id="production-armed" type="checkbox" /><span
+                    >Potvrzuji zapnutí skutečné banky<small
+                      >Token musí mít pouze právo čtení pohybů.</small
+                    ></span
+                  ></label
+                >
+                <p class="callout" style="margin: 18px 0 0">
+                  První úspěšná kontrola nového tokenu uloží výchozí stav. Starší platby Betlém nespustí.
+                  Další kontroly probíhají s odstupem alespoň 35 sekund.
+                </p>
+              </fieldset>
+              <details id="stored-token-options" hidden>
+                <summary>Uložený token</summary>
+                <p class="help" style="margin-bottom: 12px">
+                  Token je uložený v zařízení. Jeho hodnotu web nevrací.
+                </p>
+                <label class="check"
+                  ><input id="clear-token" type="checkbox" /><span
+                    >Odstranit uložený token<small>Nejdřív zvol Vypnuto nebo Testování.</small></span
+                  ></label
+                >
+              </details>
+            </fieldset>
+            <div class="form-footer">
+              <button id="save-bank" type="submit" disabled>Uložit banku</button>
+              <p id="bank-notice" class="message" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+          <div class="toolbar" style="margin-top: 18px">
+            <button
+              id="preview-bank"
+              class="secondary"
+              type="button"
+              data-relay-preview="donation_duration_s"
+            >
+              Vyzkoušet dobu za platbu
+            </button>
+          </div>
+          <p class="help">
+            Vyzkouší pouze sepnutí Betlému na rozepsanou dobu za platbu ze sekce Časy spínání. Neověřuje Fio
+            ani neposílá bankovní požadavek. Použije uložený bezpečnostní limit.
+          </p>
+          <p id="bank-test-notice" class="message" role="status" aria-live="polite"></p>
+        </section>
+        <section class="panel" id="access-settings">
+          <div class="section-heading">
+            <div>
+              <span class="section-number">05 / SPRÁVA</span>
+              <h2>Heslo správce</h2>
+              <p class="muted">
+                Mění pouze přihlášení do webu. Heslo Wi-Fi ani servisního AP se tím nezmění.
+              </p>
+            </div>
+            <span id="access-dirty" class="dirty" hidden>Neuložené změny</span>
+          </div>
+          <form id="access-form" novalidate>
+            <fieldset class="form-body">
+              <div class="settings-grid">
+                <label
+                  ><span>Nové heslo správce</span>
+                  <div class="secret-input">
+                    <input
+                      id="new-admin-password"
+                      type="password"
+                      data-secret
+                      required
+                      minlength="12"
+                      maxlength="96"
+                      autocomplete="new-password"
+                    /><button
+                      type="button"
+                      class="reveal"
+                      data-show="new-admin-password"
+                      aria-controls="new-admin-password"
+                      aria-pressed="false"
+                    >
+                      Zobrazit
+                    </button>
+                  </div>
+                  <p class="help">Alespoň 12 znaků.</p></label
+                >
+                <label
+                  ><span>Nové heslo znovu</span
+                  ><input
+                    id="confirm-admin-password"
+                    type="password"
+                    data-secret
+                    required
+                    minlength="12"
+                    maxlength="96"
+                    autocomplete="new-password"
+                  />
+                  <p class="help">Po uložení se přihlásíš novým heslem.</p></label
+                >
+              </div>
+            </fieldset>
+            <div class="form-footer">
+              <button id="save-access" type="submit" disabled>Změnit heslo správce</button>
+              <p id="access-notice" class="message" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+        </section>
+        <footer>
+          Nastavení zůstává uložené i po vypnutí. ESP musí mít trvalé napájení před relé. Spravuj zařízení v
+          důvěryhodné místní síti.
+        </footer>
+      </div>
+    </main>
+    <script>
+      'use strict';
+      document.getElementById('ap-url').textContent = location.protocol + '//192.168.4.1';
+      const $ = (id) => document.getElementById(id);
+      const sections = ['power', 'wifi', 'bank', 'access', 'lights'];
+      const timeFields = [
+        'manual_duration_s',
+        'donation_duration_s',
+        'demo_minute',
+        'demo_duration_s',
+        'max_run_s',
+      ];
+      const dirty = new Set(),
+        saved = new Map(),
+        busy = new Set();
+      let config,
+        settings,
+        csrfToken = '',
+        pollTimer = null,
+        simulationBuild = false,
+        powerRunning = false,
+        relayPreviewBusy = false;
+      function message(id, text, error = false) {
+        const el = $(id);
+        el.textContent = text;
+        el.className = 'message ' + (error ? 'error' : 'good');
+      }
+      function signature(section) {
+        return JSON.stringify(
+          [...$(section + '-form').querySelectorAll('input,select')].map((el) => [
+            el.id,
+            el.type === 'checkbox' ? el.checked : el.value,
+          ]),
+        );
+      }
+      function updateDirty(section) {
+        if (signature(section) !== saved.get(section)) dirty.add(section);
+        else dirty.delete(section);
+        $(section + '-dirty').hidden = !dirty.has(section);
+        if (section === 'lights') lightingPreviewButtons();
+        $('save-' + section).disabled =
+          busy.has(section) || !dirty.has(section) || (section === 'power' && powerRunning);
+      }
+      function clean(section) {
+        saved.set(section, signature(section));
+        dirty.delete(section);
+        updateDirty(section);
+      }
+      function setBusy(section, on) {
+        if (on) busy.add(section);
+        else busy.delete(section);
+        const form = $(section + '-form');
+        form.querySelector('.form-body').disabled = on;
+        form.setAttribute('aria-busy', String(on));
+        const button = $('save-' + section);
+        if (on) {
+          button.dataset.label = button.textContent;
+          button.textContent = 'Ukládám…';
+        } else {
+          button.textContent = button.dataset.label || button.textContent;
+        }
+        updateDirty(section);
+      }
+      function resetSecrets(form) {
+        form.querySelectorAll('[data-secret]').forEach((el) => {
+          el.value = '';
+          el.type = 'password';
+        });
+        form.querySelectorAll('[data-show]').forEach((el) => {
+          el.textContent = 'Zobrazit';
+          el.setAttribute('aria-pressed', 'false');
+        });
+      }
+      function showLogin(text = '') {
+        clearTimeout(pollTimer);
+        $('app').hidden = true;
+        $('login-panel').hidden = false;
+        csrfToken = '';
+        $('login-error').textContent = text;
+      }
+      class ApiError extends Error {
+        constructor(status, text) {
+          super(text);
+          this.status = status;
+        }
+      }
+      async function api(path, method = 'GET', body) {
+        const controller = new AbortController(),
+          timeout = setTimeout(() => controller.abort(), 12000);
+        try {
+          const headers = body ? { 'Content-Type': 'application/json' } : {};
+          if (method !== 'GET' && csrfToken) headers['X-CSRF-Token'] = csrfToken;
+          const response = await fetch(path, {
+            method,
+            headers,
+            signal: controller.signal,
+            credentials: 'same-origin',
+            body: body ? JSON.stringify(body) : undefined,
+          });
+          if (!response.ok) {
+            if (response.status === 401 && path !== '/api/login')
+              showLogin('Přihlášení vypršelo. Přihlas se znovu.');
+            throw new ApiError(
+              response.status,
+              response.status === 429
+                ? 'Příliš mnoho pokusů. Počkej minutu a zkus to znovu.'
+                : response.status === 400
+                  ? 'Zkontroluj vyplněné údaje.'
+                  : 'Uložení se nepodařilo. Zkus to znovu.',
+            );
+          }
+          return await response.json();
+        } catch (error) {
+          if (error instanceof ApiError) throw error;
+          throw new ApiError(0, 'Spojení s deskou se přerušilo. Zkontroluj připojení k síti.');
+        } finally {
+          clearTimeout(timeout);
+        }
+      }
+      function duration(n) {
+        n = Number(n);
+        if (!Number.isInteger(n) || n < 1) return '';
+        if (n % 60 === 0) return n / 60 + ' min';
+        if (n > 60) return Math.floor(n / 60) + ' min ' + (n % 60) + ' s';
+        return n + ' s';
+      }
+      function powerHints() {
+        const max = Number($('max_run_s').value) || 3600;
+        ['manual_duration_s', 'donation_duration_s', 'demo_duration_s'].forEach((id) => ($(id).max = max));
+        $('manual-preview').textContent = 'Doba běhu: ' + (duration($('manual_duration_s').value) || '—');
+        $('interval-preview').textContent =
+          ($('demo_enabled').checked ? 'Každou hodinu v HH:' : 'Automatika je vypnutá. Nastaveno HH:') +
+          String($('demo_minute').value).padStart(2, '0') +
+          ' na ' +
+          $('demo_duration_s').value +
+          ' s (' +
+          (duration($('demo_duration_s').value) || '—') +
+          ').';
+        const start = $('operating-start').value,
+          end = $('operating-end').value;
+        $('operating-preview').textContent =
+          start && end
+            ? start === end
+              ? 'Provoz 24 hodin denně.'
+              : 'Provoz ' + start + '–' + end + (end < start ? ' přes půlnoc.' : '.')
+            : 'Zadej provozní dobu.';
+      }
+      function renderPower(c) {
+        timeFields.forEach((id) => ($(id).value = c[id]));
+        $('operating-start').value = lightTime(c.operating_start_minute);
+        $('operating-end').value = lightTime(c.operating_end_minute);
+        $('demo_enabled').checked = c.demo_enabled;
+        $('run').textContent = 'Zapnout na ' + duration(c.manual_duration_s);
+        powerHints();
+        clean('power');
+      }
+      function relayPreviewButtons() {
+        document
+          .querySelectorAll('[data-relay-preview]')
+          .forEach((button) => (button.disabled = relayPreviewBusy || powerRunning || busy.has('power')));
+      }
+      async function previewRelay(button) {
+        if (relayPreviewBusy || powerRunning || !config) return;
+        const field = $(button.dataset.relayPreview),
+          seconds = field.valueAsNumber,
+          notice = button.id === 'preview-bank' ? 'bank-test-notice' : 'power-test-notice';
+        if (!Number.isInteger(seconds) || seconds < 1 || seconds > config.max_run_s) {
+          message(
+            notice,
+            'Zadej délku od 1 do ' + config.max_run_s + ' s. Zkouška používá uložený bezpečnostní limit.',
+            true,
+          );
+          return;
+        }
+        relayPreviewBusy = true;
+        relayPreviewButtons();
+        try {
+          await api('/api/preview', 'POST', { duration_s: seconds });
+          message(
+            notice,
+            'Zkouška běží ' +
+              seconds +
+              ' s (' +
+              duration(seconds) +
+              '). Použita rozepsaná délka; nastavení a pozastavení automatiky se nemění.',
+          );
+        } catch (error) {
+          message(notice, error.status === 409 ? 'Betlém už běží. Nejdřív ho zastav.' : error.message, true);
+        } finally {
+          relayPreviewBusy = false;
+          relayPreviewButtons();
+        }
+      }
+      document
+        .querySelectorAll('[data-relay-preview]')
+        .forEach((button) => (button.onclick = () => previewRelay(button)));
+      function renderWifi(s) {
+        $('wifi-ssid').value = s.wifi_ssid;
+        $('wifi-open').checked = s.wifi_open;
+        resetSecrets($('wifi-form'));
+        $('wifi-password-info').textContent = s.wifi_password_set
+          ? 'Heslo je uložené. Prázdné pole ho ponechá.'
+          : 'Zadej heslo vybrané sítě, nebo označ otevřenou síť.';
+        wifiMode();
+        clean('wifi');
+      }
+      function wifiMode() {
+        $('wifi-password').disabled = $('wifi-open').checked;
+      }
+      function bankMode() {
+        const mode = $('bank-mode').value;
+        $('mock-fields').hidden = mode !== 'mock';
+        $('mock-fields').disabled = mode !== 'mock';
+        $('production-fields').hidden = mode !== 'production';
+        $('production-fields').disabled = mode !== 'production';
+        $('bank-mode-help').textContent = {
+          disabled: 'Automatické spouštění za platby je vypnuté. Ruční spuštění a ukázky fungují dál.',
+          mock: 'Pro vyzkoušení plateb bez banky. Python server musí být dosažitelný z místní sítě.',
+          production: 'Zařízení kontroluje příchozí platby přes zabezpečené API Fio.',
+        }[mode];
+      }
+      function renderBank(s) {
+        $('bank-mode').value = s.bank_mode;
+        $('mock-url').value = s.mock_url;
+        $('production-armed').checked = s.production_armed;
+        $('clear-token').checked = false;
+        resetSecrets($('bank-form'));
+        $('token-info').textContent = s.bank_token_set
+          ? 'Token je uložený. Prázdné pole ho ponechá.'
+          : 'Vlož 64znakový read-only token ze svého Fio bankovnictví.';
+        $('stored-token-options').hidden = !s.bank_token_set;
+        bankMode();
+        clean('bank');
+      }
+      function renderAccess() {
+        resetSecrets($('access-form'));
+        clean('access');
+      }
+      const lightPins = [4, 5, 6, 7, 8, 9, 10, 11, 1, 2, 12, 15, 16, 17, 18, 21, 38, 47];
+      let lightingConfig = null,
+        lightingPreviewBusy = false;
+      const lightNumberFields = [
+        'brightness',
+        'min_brightness',
+        'period_ms',
+        'on_ms',
+        'off_ms',
+        'delay_s',
+        'early_off_s',
+        'fade_in_s',
+        'fade_out_s',
+      ];
+      function lightTime(n) {
+        return String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
+      }
+      function lightMinute(value) {
+        const parts = value.split(':').map(Number);
+        return parts.length === 2 ? parts[0] * 60 + parts[1] : NaN;
+      }
+      function lightField(id, key, label, min, max) {
+        return (
+          '<label><span>' +
+          label +
+          '</span><input id="light-' +
+          id +
+          '-' +
+          key +
+          '" type="number" min="' +
+          min +
+          '" max="' +
+          max +
+          '" step="1" required></label>'
+        );
+      }
+      function renderLights(c) {
+        lightingConfig = c;
+        $('lights-enabled').checked = c.enabled;
+        $('lights-start').value = lightTime(c.start_minute);
+        $('lights-end').value = lightTime(c.end_minute);
+        const open = new Set([...document.querySelectorAll('.light-channel[open]')].map((el) => el.id));
+        $('light-channels').innerHTML = c.channels
+          .map((ch) => {
+            const i = ch.id;
+            return (
+              '<details class="light-channel" id="light-' +
+              i +
+              '"' +
+              (open.has('light-' + i) ? ' open' : '') +
+              '><summary><span class="light-title" id="light-' +
+              i +
+              '-title"></span><small id="light-' +
+              i +
+              '-output">Výstup: —</small></summary><div class="settings-grid">' +
+              '<label class="check wide"><input id="light-' +
+              i +
+              '-enabled" type="checkbox"><span>Zapnout toto světlo</span></label><label><span>Název světla</span><input id="light-' +
+              i +
+              '-name" maxlength="39" required></label><label><span>Výstupní GPIO</span><select id="light-' +
+              i +
+              '-pin">' +
+              lightPins.map((pin) => '<option value="' + pin + '">GPIO ' + pin + '</option>').join('') +
+              '</select><p class="help">Výběr obsazeného pinu prohodí výstupy obou světel.</p></label><label><span>Efekt</span><select id="light-' +
+              i +
+              '-effect"><option value="steady">Stálé světlo</option><option value="blink">Blikání</option><option value="breathe">Plynulé dýchání</option><option value="candle">Svíčka</option></select></label>' +
+              lightField(i, 'brightness', 'Jas · %', 0, 100) +
+              '<fieldset class="wide light-min"><div class="settings-grid">' +
+              lightField(i, 'min_brightness', 'Nejnižší jas · %', 0, 100) +
+              '</div></fieldset><fieldset class="wide light-period"><div class="settings-grid">' +
+              lightField(i, 'period_ms', 'Délka cyklu · ms', 200, 60000) +
+              '</div></fieldset><fieldset class="wide light-blink"><div class="settings-grid">' +
+              lightField(i, 'on_ms', 'Doba svícení · ms', 100, 60000) +
+              lightField(i, 'off_ms', 'Doba zhasnutí · ms', 100, 60000) +
+              '</div></fieldset></div><details><summary>Časování a plynulé rozsvícení</summary><div class="settings-grid">' +
+              lightField(i, 'delay_s', 'Zpoždění po začátku · s', 0, 86399) +
+              lightField(i, 'early_off_s', 'Zhasnout před koncem · s', 0, 86399) +
+              lightField(i, 'fade_in_s', 'Plynulé rozsvícení · s', 0, 3600) +
+              lightField(i, 'fade_out_s', 'Plynulé zhasnutí · s', 0, 3600) +
+              '</div></details><div class="toolbar"><button type="button" class="secondary" id="light-' +
+              i +
+              '-preview" data-light-preview="' +
+              i +
+              '">Vyzkoušet toto světlo · 10 s</button></div></details>'
+            );
+          })
+          .join('');
+        c.channels.forEach((ch) => {
+          const prefix = 'light-' + ch.id + '-';
+          $(prefix + 'name').value = ch.name;
+          $(prefix + 'enabled').checked = ch.enabled;
+          $(prefix + 'pin').value = ch.pin;
+          $(prefix + 'effect').value = ch.effect;
+          lightNumberFields.forEach((key) => ($(prefix + key).value = ch[key]));
+          $(prefix + 'pin').dataset.previous = ch.pin;
+          lightEffect(ch.id);
+        });
+        clean('lights');
+      }
+      function lightEffect(id) {
+        const root = $('light-' + id),
+          prefix = 'light-' + id + '-',
+          effect = $(prefix + 'effect').value;
+        if (
+          (effect === 'steady' || effect === 'blink') &&
+          Number($(prefix + 'min_brightness').value) > Number($(prefix + 'brightness').value)
+        )
+          $(prefix + 'min_brightness').value = $(prefix + 'brightness').value;
+        [
+          ['.light-min', effect === 'breathe' || effect === 'candle'],
+          ['.light-period', effect === 'breathe' || effect === 'candle'],
+          ['.light-blink', effect === 'blink'],
+        ].forEach(([selector, show]) => {
+          const el = root.querySelector(selector);
+          el.hidden = !show;
+          el.disabled = !show;
+        });
+        root.querySelector('.light-period label span').textContent =
+          effect === 'candle' ? 'Rychlost mihotání · ms (méně = rychleji)' : 'Délka cyklu · ms';
+        $(prefix + 'title').textContent =
+          ($(prefix + 'name').value || 'Světlo ' + (id + 1)) +
+          ' · GPIO ' +
+          $(prefix + 'pin').value +
+          ($(prefix + 'enabled').checked ? ' · zapnuto' : ' · vypnuto');
+      }
+      function lightingPreviewButtons() {
+        document
+          .querySelectorAll('[data-light-preview],#preview-lights')
+          .forEach(
+            (button) =>
+              (button.disabled =
+                !lightingConfig || dirty.has('lights') || busy.has('lights') || lightingPreviewBusy),
+          );
+        $('stop-lights-preview').disabled = lightingPreviewBusy;
+      }
+      function lightingPayload() {
+        return {
+          version: 1,
+          enabled: $('lights-enabled').checked,
+          start_minute: lightMinute($('lights-start').value),
+          end_minute: lightMinute($('lights-end').value),
+          channels: lightingConfig.channels.map((ch) => {
+            const prefix = 'light-' + ch.id + '-',
+              next = {
+                id: ch.id,
+                name: $(prefix + 'name').value,
+                pin: Number($(prefix + 'pin').value),
+                enabled: $(prefix + 'enabled').checked,
+                effect: $(prefix + 'effect').value,
+              };
+            lightNumberFields.forEach((key) => (next[key] = Number($(prefix + key).value)));
+            return next;
+          }),
+        };
+      }
+      function validateLights() {
+        const form = $('lights-form');
+        form.querySelectorAll('input,select').forEach((el) => el.setCustomValidity(''));
+        const next = lightingPayload(),
+          windowS = ((next.end_minute - next.start_minute + 1440) % 1440) * 60;
+        if (!windowS) $('lights-end').setCustomValidity('Začátek a konec se musí lišit.');
+        next.channels.forEach((ch) => {
+          const prefix = 'light-' + ch.id + '-';
+          lightNumberFields.forEach((key) => {
+            const el = $(prefix + key),
+              value = el.valueAsNumber;
+            if (!Number.isInteger(value) || value < Number(el.min) || value > Number(el.max))
+              $(prefix + 'effect').setCustomValidity(
+                'Zkontroluj ' +
+                  el.closest('label').querySelector('span').textContent +
+                  ' (' +
+                  el.min +
+                  ' až ' +
+                  el.max +
+                  ').',
+              );
+          });
+          if (new TextEncoder().encode(ch.name).length > 39)
+            $(prefix + 'name').setCustomValidity('Název může mít nejvýše 39 bajtů.');
+          if (ch.min_brightness > ch.brightness)
+            $(prefix + 'brightness').setCustomValidity('Jas musí být alespoň tak vysoký jako nejnižší jas.');
+          const effective = windowS - ch.delay_s - ch.early_off_s;
+          if (effective <= 0)
+            $(prefix + 'delay_s').setCustomValidity(
+              'Zpoždění a předčasné zhasnutí musí být kratší než denní rozvrh.',
+            );
+          if (ch.fade_in_s + ch.fade_out_s > effective)
+            $(prefix + 'fade_in_s').setCustomValidity(
+              'Plynulé rozsvícení a zhasnutí se musí vejít do doby svícení.',
+            );
+        });
+        // Reveal invalid fields before browser validation tries to focus them.
+        form.querySelectorAll('input:invalid,select:invalid').forEach((el) => {
+          let parent = el.parentElement;
+          while (parent && parent !== form) {
+            if (parent.tagName === 'DETAILS') parent.open = true;
+            parent = parent.parentElement;
+          }
+        });
+        return form.reportValidity();
+      }
+      function lightingStatus(s) {
+        if (!s) return;
+        $('lights-status').textContent = !s.clock_valid
+          ? 'Čekám na synchronizaci času. Automatické osvětlení je zhasnuté.'
+          : !s.enabled
+            ? 'Automatické osvětlení je vypnuté.'
+            : s.schedule_active
+              ? 'Denní rozvrh je právě aktivní.'
+              : 'Mimo denní rozvrh · světla jsou zhasnutá.';
+        $('lights-preview-status').textContent =
+          s.preview_remaining_s > 0
+            ? 'Zkouška ' +
+              (s.preview_channel === -1 ? 'zapnutých světel' : 'světla ' + (s.preview_channel + 1)) +
+              ' · zbývá ' +
+              s.preview_remaining_s +
+              ' s.'
+            : 'Zkouška neběží.';
+        (s.channels || []).forEach((ch) => {
+          const el = $('light-' + ch.id + '-output');
+          if (el) el.textContent = 'Výstup: ' + ch.brightness + ' %';
+        });
+      }
+      $('lights-form').addEventListener('input', (e) => {
+        const match = e.target.id.match(/^light-(\d+)-/);
+        if (match) lightEffect(Number(match[1]));
+      });
+      $('lights-form').addEventListener('change', (e) => {
+        const match = e.target.id.match(/^light-(\d+)-pin$/);
+        if (match) {
+          const old = e.target.dataset.previous,
+            next = e.target.value;
+          document.querySelectorAll('#light-channels select[id$="-pin"]').forEach((el) => {
+            if (el !== e.target && el.value === next) {
+              el.value = old;
+              el.dataset.previous = old;
+              lightEffect(Number(el.id.split('-')[1]));
+            }
+          });
+          e.target.dataset.previous = next;
+          lightEffect(Number(match[1]));
+          updateDirty('lights');
+        }
+      });
+      $('lights-form').onsubmit = async (e) => {
+        e.preventDefault();
+        if (busy.has('lights') || !lightingConfig || !validateLights()) return;
+        const next = lightingPayload();
+        setBusy('lights', true);
+        try {
+          await api('/api/lights', 'PUT', next);
+          lightingConfig = { ...next, allowed_pins: lightPins };
+          clean('lights');
+          message('lights-notice', 'Uloženo. Nové osvětlení používá denní rozvrh.');
+        } catch (error) {
+          message('lights-notice', error.message, true);
+        } finally {
+          setBusy('lights', false);
+        }
+      };
+      async function previewLights(id) {
+        if (lightingPreviewBusy || dirty.has('lights') || busy.has('lights') || !lightingConfig) return;
+        lightingPreviewBusy = true;
+        lightingPreviewButtons();
+        try {
+          await api('/api/lights/preview', 'POST', { channel_id: id, duration_s: 10 });
+          message('lights-notice', 'Zkouška uloženého osvětlení běží 10 sekund.');
+        } catch (error) {
+          message('lights-notice', error.message, true);
+        } finally {
+          lightingPreviewBusy = false;
+          lightingPreviewButtons();
+        }
+      }
+      $('preview-lights').onclick = () => previewLights(-1);
+      $('light-channels').addEventListener('click', (e) => {
+        const button = e.target.closest('[data-light-preview]');
+        if (button) previewLights(Number(button.dataset.lightPreview));
+      });
+      $('stop-lights-preview').onclick = async () => {
+        lightingPreviewBusy = true;
+        lightingPreviewButtons();
+        try {
+          await api('/api/lights/preview/stop', 'POST', {});
+          message('lights-notice', 'Zkouška ukončena. Denní automatika obnovena.');
+        } catch (error) {
+          message('lights-notice', error.message, true);
+        } finally {
+          lightingPreviewBusy = false;
+          lightingPreviewButtons();
+        }
+      };
 
-function networkStatus(s){
-  const connected=!!s.wifi_connected,ap=!!s.ap_active;
-  $('network-info').textContent=connected?'Připojeno k místní Wi-Fi':'Místní Wi-Fi není připojená';$('network-overview').textContent=connected?'Wi-Fi připojena':ap?'Servisní síť Betlem-AP':'Připojování k Wi-Fi';
-  $('wifi-badge').textContent=connected?'Připojeno':ap?'AP dostupné':'Připojuji';$('wifi-badge').className='badge '+(connected?'good':'warn');
-  $('network-detail').textContent=ap?'Servisní AP je dostupné na '+location.protocol+'//192.168.4.1. '+(!connected?'Zůstává dostupné při nepřipojené místní Wi-Fi.':s.ap_client_connected?'Zůstává dostupné, protože je připojen klient.':s.ap_remaining_s>0?'Zbývá '+(duration(s.ap_remaining_s)||'—')+' do vypnutí AP.':'Ochranná lhůta skončila; AP se může vypnout, pokud není připojen klient.'):'Servisní AP je vypnuté. Podržením BOOT na 3 s ho otevřeš.';
-  const ip=typeof s.ip==='string'&&/^\d{1,3}(\.\d{1,3}){3}$/.test(s.ip)?s.ip:'';
-  $('network-address').hidden=!connected||!ip;
-  if(ip){$('wifi-address').textContent=location.protocol+'//'+ip;$('wifi-address').href=location.protocol+'//'+ip;}
-}
-const bankStates={disabled:'Banka je vypnutá',waiting_wifi:'Čeká na připojení Wi-Fi',production_not_armed:'Produkce není potvrzená',waiting_clock:'Čeká na synchronizaci času',invalid_mock_url:'Neplatná adresa testovacího serveru',settings_changed:'Používám nové nastavení',request_failed:'Server není dostupný',http_error:'Server vrátil chybu',invalid_response:'Nerozpoznaná odpověď serveru',checkpoint_failed:'Nepodařilo se uložit stav plateb',production_baselined:'Výchozí stav účtu uložen',ok_mock:'Testovací server je dostupný',ok_production:'Fio je připojeno'};
-function bankStatus(s){const text=bankStates[s.bank_state]||'Zjišťuji stav banky';$('bank').textContent=text;$('bank-overview').textContent=text;const good=['ok_mock','ok_production','production_baselined'].includes(s.bank_state);const bad=['http_error','invalid_response','checkpoint_failed','request_failed','invalid_mock_url'].includes(s.bank_state);$('bank-badge').textContent=good?'V pořádku':bad?'Zkontroluj připojení':s.bank_state==='disabled'?'Vypnuto':'Čekám';$('bank-badge').className='badge '+(good?'good':bad?'warn':'');const idleDetails={disabled:'Žádné bankovní dotazy se neodesílají.',waiting_wifi:'Kontrola plateb začne po připojení do místní sítě.',waiting_clock:'Čekám na čas potřebný pro provozní dobu a zabezpečené spojení.',production_not_armed:'V nastavení potvrď zapnutí skutečné banky.',invalid_mock_url:'Zkontroluj a ulož adresu testovacího serveru.'};$('bank-detail').textContent=idleDetails[s.bank_state]||((s.last_poll_age_s>=0?'Poslední kontrola před '+duration(Math.max(1,s.last_poll_age_s))+'. ':'Zatím neproběhla žádná kontrola. ')+(s.bank_http_status?'HTTP '+s.bank_http_status+'. ':'')+'Mezi dotazy je odstup alespoň 35 s.');}
-function clockStatus(s){
-  const valid=s.time_valid===true;
-  $('clock-time').textContent=valid?s.local_time:'Čas zatím není synchronizovaný';
-  $('clock-zone').textContent=valid?(s.daylight_saving?'Letní čas · CEST (UTC+2)':'Zimní čas · CET (UTC+1)'):'Europe/Prague';
-  $('clock-zone').className='badge '+(valid?'good':'warn');
-  $('clock-detail').textContent=valid?
-    (s.wifi_connected?'Synchronizováno přes internet.':'Wi-Fi je odpojená. Hodiny běží od poslední synchronizace.')+
-    ' Poslední synchronizace před '+duration(Math.max(1,s.last_time_sync_age_s)) +'. Letní a zimní čas se přepíná automaticky.':
-    'Připoj zařízení k Wi-Fi s přístupem k internetu. Čekám na odpověď časového serveru.';
-}
-async function pollStatus(){
-  try{
-    const s=await api('/api/status');powerRunning=s.running;$('dry').textContent=simulationBuild?'Wokwi simulace':s.dry_run?'Zkušební režim':'Zařízení připojeno';$('dry').className='badge good';
-    $('state').textContent=s.running?'Betlém běží':s.automation_paused?'Automatika pozastavena':'Betlém je připraven';$('power-dot').className='dot '+(s.running?'good':s.automation_paused?'warn':'');$('remaining').textContent=s.running?duration(s.remaining_s):'';
-    const sources={manual:'Ruční spuštění.',donation:'Spuštěno za platbu.',schedule:'Hodinová automatika.',preview:'Zkouška rozepsané délky.'};$('next-demo').textContent=(s.running?(sources[s.source]||'')+' ':'')+(s.next_demo_s>=0?'Další hodinové spuštění za '+duration(Math.max(1,s.next_demo_s))+'.':s.automation_paused?'Zapnutí za platby a hodinová automatika jsou pozastavené.':!s.time_valid?'Hodinová automatika čeká na synchronizaci času.':!config.demo_enabled?'Hodinová automatika je vypnutá.':'Další hodinové spuštění zatím není naplánované.');
-    $('operating-status').textContent=s.time_valid?(s.operating_active?'Právě je provozní doba Betlému.':'Mimo provozní dobu Betlému. Platby ani hodinová automatika nyní nespustí nový běh.'):'Provozní doba čeká na synchronizaci času.';relayPreviewButtons();
-    $('resume').hidden=!s.automation_paused;$('save-power').disabled=busy.has('power')||!dirty.has('power')||s.running;
-    clockStatus(s);bankStatus(s);lightingStatus(s.lighting);if('wifi_connected' in s)networkStatus(s);
-    $('donation').hidden=!s.donor;$('donation').textContent=s.donor?'Děkujeme: '+s.donor+(s.message?' · '+s.message:''):'';
-  }catch(error){if(!$('app').hidden){$('dry').textContent='Spojení přerušeno';$('dry').className='badge warn';$('clock-detail').textContent='Spojení s deskou je přerušené. Zobrazený čas se nyní neaktualizuje.';}}
-  finally{if(!$('app').hidden)pollTimer=setTimeout(pollStatus,2000);}
-}
-function validate(section){const form=$(section+'-form');form.querySelectorAll('input').forEach(el=>el.setCustomValidity(''));
-  if(section==='wifi'){
-    if(new TextEncoder().encode($('wifi-password').value).length>63)$('wifi-password').setCustomValidity('Heslo Wi-Fi může mít nejvýše 63 bajtů.');
-    if(new TextEncoder().encode($('ap-password').value).length>63)$('ap-password').setCustomValidity('Heslo AP může mít nejvýše 63 bajtů.');
-    if(new TextEncoder().encode($('wifi-ssid').value).length>32)$('wifi-ssid').setCustomValidity('Název sítě může mít nejvýše 32 bajtů.');
-    if($('wifi-ssid').value&&!$('wifi-open').checked){const pw=$('wifi-password').value;if(pw&&pw.length<8||!pw&&!settings.wifi_password_set)$('wifi-password').setCustomValidity('Zadej heslo sítě (alespoň 8 znaků).');}
-  }
-  if(section==='bank'){
-    const mode=$('bank-mode').value;
-    if(mode==='mock'){$('mock-url').required=true;if(!$('mock-url').value.startsWith('http://'))$('mock-url').setCustomValidity('Pro mock server použij adresu začínající http://.');}else $('mock-url').required=false;
-    if(mode==='production'){
-      if(!$('bank-token').value&&!settings.bank_token_set)$('bank-token').setCustomValidity('Vlož 64znakový token Fio.');
-      if(!$('production-armed').checked)$('production-armed').setCustomValidity('Potvrď zapnutí skutečné banky.');
-      if($('clear-token').checked){$('stored-token-options').open=true;$('clear-token').setCustomValidity('Před odstraněním tokenu vyber Vypnuto nebo Testování.');}
-    }
-  }
-  if(section==='access'&&$('new-admin-password').value!==$('confirm-admin-password').value)$('confirm-admin-password').setCustomValidity('Obě hesla musí být stejná.');
-  return form.reportValidity();
-}
-async function saveSettings(section,payload){
-  if(busy.has(section))return;setBusy(section,true);message(section+'-notice','Ukládám…');
-  try{
-    const result=await api('/api/settings','PUT',payload);
-    if(section==='wifi'){
-      resetSecrets($('wifi-form'));clean('wifi');message('wifi-notice','Uloženo. Při změně sítě se připoj znovu. Nová adresa se objeví ve stavu připojení.');
-      settings={...settings,wifi_ssid:payload.wifi_ssid,wifi_open:payload.wifi_open,wifi_password_set:!!payload.wifi_ssid&&!payload.wifi_open&&(!!payload.wifi_password||settings.wifi_password_set)};
-      $('wifi-password-info').textContent=settings.wifi_password_set?'Heslo je uložené. Prázdné pole ho ponechá.':'Heslo sítě zatím není uložené.';
-    }else if(section==='bank'){
-      settings={...settings,bank_mode:payload.bank_mode,production_armed:payload.production_armed,mock_url:'mock_url' in payload?payload.mock_url:settings.mock_url,bank_token_set:payload.clear_bank_token?false:!!payload.bank_token||settings.bank_token_set};renderBank(settings);message('bank-notice',payload.bank_mode==='disabled'?'Uloženo. Bankovní spouštění je vypnuté.':'Uloženo. Výsledek další kontroly se objeví ve stavu banky.');
-    }else{
-      renderAccess();if(result.relogin_required)showLogin('Heslo bylo změněné. Přihlas se novým heslem.');
-    }
-  }catch(error){message(section+'-notice',section==='wifi'&&error.status===0?'Spojení se přerušilo. Nastavení se mohlo uložit. Připoj se znovu do místní sítě nebo k Betlem-AP.':error.message,true);}
-  finally{setBusy(section,false);}
-}
-sections.forEach(section=>{
-  const form=$(section+'-form');form.addEventListener('input',()=>{updateDirty(section);if(section==='power')powerHints();});form.addEventListener('change',()=>{if(section==='wifi')wifiMode();if(section==='bank')bankMode();updateDirty(section);if(section==='power')powerHints();});
-});
-$('test-wifi').onclick=async()=>{const button=$('test-wifi');button.disabled=true;try{networkStatus(await api('/api/status'));message('wifi-notice','Stav připojení obnoven. Rozepsané údaje se neukládají.');}catch(error){message('wifi-notice',error.message,true);}finally{button.disabled=false;}};
-$('wifi-form').onsubmit=e=>{e.preventDefault();if(!validate('wifi'))return;const payload={wifi_ssid:$('wifi-ssid').value,wifi_open:$('wifi-open').checked};if(!$('wifi-open').checked&&$('wifi-password').value)payload.wifi_password=$('wifi-password').value;if($('ap-password').value)payload.ap_password=$('ap-password').value;saveSettings('wifi',payload);};
-$('bank-form').onsubmit=e=>{e.preventDefault();if(!validate('bank'))return;const mode=$('bank-mode').value,payload={bank_mode:mode,production_armed:mode==='production'&&$('production-armed').checked};if(mode==='mock')payload.mock_url=$('mock-url').value;if(mode==='production'&&$('bank-token').value)payload.bank_token=$('bank-token').value;if($('clear-token').checked)payload.clear_bank_token=true;saveSettings('bank',payload);};
-$('access-form').onsubmit=e=>{e.preventDefault();if(validate('access'))saveSettings('access',{new_admin_password:$('new-admin-password').value});};
-$('power-form').onsubmit=async e=>{e.preventDefault();powerHints();if(!validate('power')||busy.has('power'))return;setBusy('power',true);try{const next={version:2,demo_enabled:$('demo_enabled').checked,operating_start_minute:lightMinute($('operating-start').value),operating_end_minute:lightMinute($('operating-end').value)};timeFields.forEach(id=>next[id]=Number($(id).value));config=await api('/api/config','PUT',next);renderPower(config);message('power-notice','Uloženo. Nové časy se použijí při příštím spuštění.');}catch(error){message('power-notice',error.status===400?'Časy se nepodařilo uložit. Vypni napájení a zkontroluj nastavené maximum.':error.message,true);}finally{setBusy('power',false);}};
-async function action(button,path,text){button.disabled=true;try{await api(path,'POST',{});message('action-notice',text);}catch(error){message('action-notice',error.message,true);}finally{button.disabled=false;}}
-$('run').onclick=()=>action($('run'),'/api/run','Betlém je zapnutý podle uložené doby.');$('stop').onclick=()=>action($('stop'),'/api/stop','Napájení je vypnuté. Automatická spuštění jsou pozastavená.');$('resume').onclick=()=>action($('resume'),'/api/resume','Automatika obnovena. Další spuštění proběhne v nastavenou minutu provozní hodiny.');
-document.querySelectorAll('[data-show]').forEach(button=>button.onclick=()=>{const input=$(button.dataset.show),show=input.type==='password';input.type=show?'text':'password';button.textContent=show?'Skrýt':'Zobrazit';button.setAttribute('aria-pressed',String(show));});
-async function enterApp(){config=await api('/api/config');settings=await api('/api/settings');const lights=await api('/api/lights');if(!dirty.has('lights'))renderLights(lights);simulationBuild=settings.simulation_build;if(!dirty.has('power'))renderPower(config);if(!dirty.has('wifi'))renderWifi(settings);if(!dirty.has('bank'))renderBank(settings);if(!dirty.has('access'))renderAccess();networkStatus(settings);$('login-panel').hidden=true;$('app').hidden=false;$('admin-password').value='';clearTimeout(pollTimer);pollStatus();}
-$('login-form').onsubmit=async e=>{e.preventDefault();const button=e.currentTarget.querySelector('[type=submit]');button.disabled=true;button.textContent='Přihlašuji…';$('login-form').setAttribute('aria-busy','true');try{const result=await api('/api/login','POST',{password:$('admin-password').value});csrfToken=result.csrf;$('login-error').textContent='';await enterApp();}catch(error){$('login-error').textContent=error.status===429?error.message:'Přihlášení se nepodařilo. Ověř heslo a připojení k desce.';}finally{button.disabled=false;button.textContent='Přihlásit';$('login-form').removeAttribute('aria-busy');}};
-$('logout').onclick=async()=>{try{await api('/api/logout','POST',{});}finally{dirty.clear();document.querySelectorAll('form').forEach(resetSecrets);showLogin();}};
-window.addEventListener('beforeunload',e=>{if(dirty.size){e.preventDefault();e.returnValue='';}});
-(async()=>{try{const auth=await api('/api/auth');if(auth.authenticated){csrfToken=auth.csrf;await enterApp();}}catch(error){showLogin('Deska není dostupná. Zkontroluj připojení a obnov stránku.');}})();
-</script>
-</body>
+      function networkStatus(s) {
+        const connected = !!s.wifi_connected,
+          ap = !!s.ap_active;
+        $('network-info').textContent = connected
+          ? 'Připojeno k místní Wi-Fi'
+          : 'Místní Wi-Fi není připojená';
+        $('network-overview').textContent = connected
+          ? 'Wi-Fi připojena'
+          : ap
+            ? 'Servisní síť Betlem-AP'
+            : 'Připojování k Wi-Fi';
+        $('wifi-badge').textContent = connected ? 'Připojeno' : ap ? 'AP dostupné' : 'Připojuji';
+        $('wifi-badge').className = 'badge ' + (connected ? 'good' : 'warn');
+        $('network-detail').textContent = ap
+          ? 'Servisní AP je dostupné na ' +
+            location.protocol +
+            '//192.168.4.1. ' +
+            (!connected
+              ? 'Zůstává dostupné při nepřipojené místní Wi-Fi.'
+              : s.ap_client_connected
+                ? 'Zůstává dostupné, protože je připojen klient.'
+                : s.ap_remaining_s > 0
+                  ? 'Zbývá ' + (duration(s.ap_remaining_s) || '—') + ' do vypnutí AP.'
+                  : 'Ochranná lhůta skončila; AP se může vypnout, pokud není připojen klient.')
+          : 'Servisní AP je vypnuté. Podržením BOOT na 3 s ho otevřeš.';
+        const ip = typeof s.ip === 'string' && /^\d{1,3}(\.\d{1,3}){3}$/.test(s.ip) ? s.ip : '';
+        $('network-address').hidden = !connected || !ip;
+        if (ip) {
+          $('wifi-address').textContent = location.protocol + '//' + ip;
+          $('wifi-address').href = location.protocol + '//' + ip;
+        }
+      }
+      const bankStates = {
+        disabled: 'Banka je vypnutá',
+        waiting_wifi: 'Čeká na připojení Wi-Fi',
+        production_not_armed: 'Produkce není potvrzená',
+        waiting_clock: 'Čeká na synchronizaci času',
+        invalid_mock_url: 'Neplatná adresa testovacího serveru',
+        settings_changed: 'Používám nové nastavení',
+        request_failed: 'Server není dostupný',
+        http_error: 'Server vrátil chybu',
+        invalid_response: 'Nerozpoznaná odpověď serveru',
+        checkpoint_failed: 'Nepodařilo se uložit stav plateb',
+        production_baselined: 'Výchozí stav účtu uložen',
+        ok_mock: 'Testovací server je dostupný',
+        ok_production: 'Fio je připojeno',
+      };
+      function bankStatus(s) {
+        const text = bankStates[s.bank_state] || 'Zjišťuji stav banky';
+        $('bank').textContent = text;
+        $('bank-overview').textContent = text;
+        const good = ['ok_mock', 'ok_production', 'production_baselined'].includes(s.bank_state);
+        const bad = [
+          'http_error',
+          'invalid_response',
+          'checkpoint_failed',
+          'request_failed',
+          'invalid_mock_url',
+        ].includes(s.bank_state);
+        $('bank-badge').textContent = good
+          ? 'V pořádku'
+          : bad
+            ? 'Zkontroluj připojení'
+            : s.bank_state === 'disabled'
+              ? 'Vypnuto'
+              : 'Čekám';
+        $('bank-badge').className = 'badge ' + (good ? 'good' : bad ? 'warn' : '');
+        const idleDetails = {
+          disabled: 'Žádné bankovní dotazy se neodesílají.',
+          waiting_wifi: 'Kontrola plateb začne po připojení do místní sítě.',
+          waiting_clock: 'Čekám na čas potřebný pro provozní dobu a zabezpečené spojení.',
+          production_not_armed: 'V nastavení potvrď zapnutí skutečné banky.',
+          invalid_mock_url: 'Zkontroluj a ulož adresu testovacího serveru.',
+        };
+        $('bank-detail').textContent =
+          idleDetails[s.bank_state] ||
+          (s.last_poll_age_s >= 0
+            ? 'Poslední kontrola před ' + duration(Math.max(1, s.last_poll_age_s)) + '. '
+            : 'Zatím neproběhla žádná kontrola. ') +
+            (s.bank_http_status ? 'HTTP ' + s.bank_http_status + '. ' : '') +
+            'Mezi dotazy je odstup alespoň 35 s.';
+      }
+      function clockStatus(s) {
+        const valid = s.time_valid === true;
+        $('clock-time').textContent = valid ? s.local_time : 'Čas zatím není synchronizovaný';
+        $('clock-zone').textContent = valid
+          ? s.daylight_saving
+            ? 'Letní čas · CEST (UTC+2)'
+            : 'Zimní čas · CET (UTC+1)'
+          : 'Europe/Prague';
+        $('clock-zone').className = 'badge ' + (valid ? 'good' : 'warn');
+        $('clock-detail').textContent = valid
+          ? (s.wifi_connected
+              ? 'Synchronizováno přes internet.'
+              : 'Wi-Fi je odpojená. Hodiny běží od poslední synchronizace.') +
+            ' Poslední synchronizace před ' +
+            duration(Math.max(1, s.last_time_sync_age_s)) +
+            '. Letní a zimní čas se přepíná automaticky.'
+          : 'Připoj zařízení k Wi-Fi s přístupem k internetu. Čekám na odpověď časového serveru.';
+      }
+      async function pollStatus() {
+        try {
+          const s = await api('/api/status');
+          powerRunning = s.running;
+          $('dry').textContent = simulationBuild
+            ? 'Wokwi simulace'
+            : s.dry_run
+              ? 'Zkušební režim'
+              : 'Zařízení připojeno';
+          $('dry').className = 'badge good';
+          $('state').textContent = s.running
+            ? 'Betlém běží'
+            : s.automation_paused
+              ? 'Automatika pozastavena'
+              : 'Betlém je připraven';
+          $('power-dot').className = 'dot ' + (s.running ? 'good' : s.automation_paused ? 'warn' : '');
+          $('remaining').textContent = s.running ? duration(s.remaining_s) : '';
+          const sources = {
+            manual: 'Ruční spuštění.',
+            donation: 'Spuštěno za platbu.',
+            schedule: 'Hodinová automatika.',
+            preview: 'Zkouška rozepsané délky.',
+          };
+          $('next-demo').textContent =
+            (s.running ? (sources[s.source] || '') + ' ' : '') +
+            (s.next_demo_s >= 0
+              ? 'Další hodinové spuštění za ' + duration(Math.max(1, s.next_demo_s)) + '.'
+              : s.automation_paused
+                ? 'Zapnutí za platby a hodinová automatika jsou pozastavené.'
+                : !s.time_valid
+                  ? 'Hodinová automatika čeká na synchronizaci času.'
+                  : !config.demo_enabled
+                    ? 'Hodinová automatika je vypnutá.'
+                    : 'Další hodinové spuštění zatím není naplánované.');
+          $('operating-status').textContent = s.time_valid
+            ? s.operating_active
+              ? 'Právě je provozní doba Betlému.'
+              : 'Mimo provozní dobu Betlému. Platby ani hodinová automatika nyní nespustí nový běh.'
+            : 'Provozní doba čeká na synchronizaci času.';
+          relayPreviewButtons();
+          $('resume').hidden = !s.automation_paused;
+          $('save-power').disabled = busy.has('power') || !dirty.has('power') || s.running;
+          clockStatus(s);
+          bankStatus(s);
+          lightingStatus(s.lighting);
+          if ('wifi_connected' in s) networkStatus(s);
+          $('donation').hidden = !s.donor;
+          $('donation').textContent = s.donor
+            ? 'Děkujeme: ' + s.donor + (s.message ? ' · ' + s.message : '')
+            : '';
+        } catch (error) {
+          if (!$('app').hidden) {
+            $('dry').textContent = 'Spojení přerušeno';
+            $('dry').className = 'badge warn';
+            $('clock-detail').textContent =
+              'Spojení s deskou je přerušené. Zobrazený čas se nyní neaktualizuje.';
+          }
+        } finally {
+          if (!$('app').hidden) pollTimer = setTimeout(pollStatus, 2000);
+        }
+      }
+      function validate(section) {
+        const form = $(section + '-form');
+        form.querySelectorAll('input').forEach((el) => el.setCustomValidity(''));
+        if (section === 'wifi') {
+          if (new TextEncoder().encode($('wifi-password').value).length > 63)
+            $('wifi-password').setCustomValidity('Heslo Wi-Fi může mít nejvýše 63 bajtů.');
+          if (new TextEncoder().encode($('ap-password').value).length > 63)
+            $('ap-password').setCustomValidity('Heslo AP může mít nejvýše 63 bajtů.');
+          if (new TextEncoder().encode($('wifi-ssid').value).length > 32)
+            $('wifi-ssid').setCustomValidity('Název sítě může mít nejvýše 32 bajtů.');
+          if ($('wifi-ssid').value && !$('wifi-open').checked) {
+            const pw = $('wifi-password').value;
+            if ((pw && pw.length < 8) || (!pw && !settings.wifi_password_set))
+              $('wifi-password').setCustomValidity('Zadej heslo sítě (alespoň 8 znaků).');
+          }
+        }
+        if (section === 'bank') {
+          const mode = $('bank-mode').value;
+          if (mode === 'mock') {
+            $('mock-url').required = true;
+            if (!$('mock-url').value.startsWith('http://'))
+              $('mock-url').setCustomValidity('Pro mock server použij adresu začínající http://.');
+          } else $('mock-url').required = false;
+          if (mode === 'production') {
+            if (!$('bank-token').value && !settings.bank_token_set)
+              $('bank-token').setCustomValidity('Vlož 64znakový token Fio.');
+            if (!$('production-armed').checked)
+              $('production-armed').setCustomValidity('Potvrď zapnutí skutečné banky.');
+            if ($('clear-token').checked) {
+              $('stored-token-options').open = true;
+              $('clear-token').setCustomValidity('Před odstraněním tokenu vyber Vypnuto nebo Testování.');
+            }
+          }
+        }
+        if (section === 'access' && $('new-admin-password').value !== $('confirm-admin-password').value)
+          $('confirm-admin-password').setCustomValidity('Obě hesla musí být stejná.');
+        return form.reportValidity();
+      }
+      async function saveSettings(section, payload) {
+        if (busy.has(section)) return;
+        setBusy(section, true);
+        message(section + '-notice', 'Ukládám…');
+        try {
+          const result = await api('/api/settings', 'PUT', payload);
+          if (section === 'wifi') {
+            resetSecrets($('wifi-form'));
+            clean('wifi');
+            message(
+              'wifi-notice',
+              'Uloženo. Při změně sítě se připoj znovu. Nová adresa se objeví ve stavu připojení.',
+            );
+            settings = {
+              ...settings,
+              wifi_ssid: payload.wifi_ssid,
+              wifi_open: payload.wifi_open,
+              wifi_password_set:
+                !!payload.wifi_ssid &&
+                !payload.wifi_open &&
+                (!!payload.wifi_password || settings.wifi_password_set),
+            };
+            $('wifi-password-info').textContent = settings.wifi_password_set
+              ? 'Heslo je uložené. Prázdné pole ho ponechá.'
+              : 'Heslo sítě zatím není uložené.';
+          } else if (section === 'bank') {
+            settings = {
+              ...settings,
+              bank_mode: payload.bank_mode,
+              production_armed: payload.production_armed,
+              mock_url: 'mock_url' in payload ? payload.mock_url : settings.mock_url,
+              bank_token_set: payload.clear_bank_token
+                ? false
+                : !!payload.bank_token || settings.bank_token_set,
+            };
+            renderBank(settings);
+            message(
+              'bank-notice',
+              payload.bank_mode === 'disabled'
+                ? 'Uloženo. Bankovní spouštění je vypnuté.'
+                : 'Uloženo. Výsledek další kontroly se objeví ve stavu banky.',
+            );
+          } else {
+            renderAccess();
+            if (result.relogin_required) showLogin('Heslo bylo změněné. Přihlas se novým heslem.');
+          }
+        } catch (error) {
+          message(
+            section + '-notice',
+            section === 'wifi' && error.status === 0
+              ? 'Spojení se přerušilo. Nastavení se mohlo uložit. Připoj se znovu do místní sítě nebo k Betlem-AP.'
+              : error.message,
+            true,
+          );
+        } finally {
+          setBusy(section, false);
+        }
+      }
+      sections.forEach((section) => {
+        const form = $(section + '-form');
+        form.addEventListener('input', () => {
+          updateDirty(section);
+          if (section === 'power') powerHints();
+        });
+        form.addEventListener('change', () => {
+          if (section === 'wifi') wifiMode();
+          if (section === 'bank') bankMode();
+          updateDirty(section);
+          if (section === 'power') powerHints();
+        });
+      });
+      $('test-wifi').onclick = async () => {
+        const button = $('test-wifi');
+        button.disabled = true;
+        try {
+          networkStatus(await api('/api/status'));
+          message('wifi-notice', 'Stav připojení obnoven. Rozepsané údaje se neukládají.');
+        } catch (error) {
+          message('wifi-notice', error.message, true);
+        } finally {
+          button.disabled = false;
+        }
+      };
+      $('wifi-form').onsubmit = (e) => {
+        e.preventDefault();
+        if (!validate('wifi')) return;
+        const payload = { wifi_ssid: $('wifi-ssid').value, wifi_open: $('wifi-open').checked };
+        if (!$('wifi-open').checked && $('wifi-password').value)
+          payload.wifi_password = $('wifi-password').value;
+        if ($('ap-password').value) payload.ap_password = $('ap-password').value;
+        saveSettings('wifi', payload);
+      };
+      $('bank-form').onsubmit = (e) => {
+        e.preventDefault();
+        if (!validate('bank')) return;
+        const mode = $('bank-mode').value,
+          payload = {
+            bank_mode: mode,
+            production_armed: mode === 'production' && $('production-armed').checked,
+          };
+        if (mode === 'mock') payload.mock_url = $('mock-url').value;
+        if (mode === 'production' && $('bank-token').value) payload.bank_token = $('bank-token').value;
+        if ($('clear-token').checked) payload.clear_bank_token = true;
+        saveSettings('bank', payload);
+      };
+      $('access-form').onsubmit = (e) => {
+        e.preventDefault();
+        if (validate('access')) saveSettings('access', { new_admin_password: $('new-admin-password').value });
+      };
+      $('power-form').onsubmit = async (e) => {
+        e.preventDefault();
+        powerHints();
+        if (!validate('power') || busy.has('power')) return;
+        setBusy('power', true);
+        try {
+          const next = {
+            version: 2,
+            demo_enabled: $('demo_enabled').checked,
+            operating_start_minute: lightMinute($('operating-start').value),
+            operating_end_minute: lightMinute($('operating-end').value),
+          };
+          timeFields.forEach((id) => (next[id] = Number($(id).value)));
+          config = await api('/api/config', 'PUT', next);
+          renderPower(config);
+          message('power-notice', 'Uloženo. Nové časy se použijí při příštím spuštění.');
+        } catch (error) {
+          message(
+            'power-notice',
+            error.status === 400
+              ? 'Časy se nepodařilo uložit. Vypni napájení a zkontroluj nastavené maximum.'
+              : error.message,
+            true,
+          );
+        } finally {
+          setBusy('power', false);
+        }
+      };
+      async function action(button, path, text) {
+        button.disabled = true;
+        try {
+          await api(path, 'POST', {});
+          message('action-notice', text);
+        } catch (error) {
+          message('action-notice', error.message, true);
+        } finally {
+          button.disabled = false;
+        }
+      }
+      $('run').onclick = () => action($('run'), '/api/run', 'Betlém je zapnutý podle uložené doby.');
+      $('stop').onclick = () =>
+        action($('stop'), '/api/stop', 'Napájení je vypnuté. Automatická spuštění jsou pozastavená.');
+      $('resume').onclick = () =>
+        action(
+          $('resume'),
+          '/api/resume',
+          'Automatika obnovena. Další spuštění proběhne v nastavenou minutu provozní hodiny.',
+        );
+      document.querySelectorAll('[data-show]').forEach(
+        (button) =>
+          (button.onclick = () => {
+            const input = $(button.dataset.show),
+              show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            button.textContent = show ? 'Skrýt' : 'Zobrazit';
+            button.setAttribute('aria-pressed', String(show));
+          }),
+      );
+      async function enterApp() {
+        config = await api('/api/config');
+        settings = await api('/api/settings');
+        const lights = await api('/api/lights');
+        if (!dirty.has('lights')) renderLights(lights);
+        simulationBuild = settings.simulation_build;
+        if (!dirty.has('power')) renderPower(config);
+        if (!dirty.has('wifi')) renderWifi(settings);
+        if (!dirty.has('bank')) renderBank(settings);
+        if (!dirty.has('access')) renderAccess();
+        networkStatus(settings);
+        $('login-panel').hidden = true;
+        $('app').hidden = false;
+        $('admin-password').value = '';
+        clearTimeout(pollTimer);
+        pollStatus();
+      }
+      $('login-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const button = e.currentTarget.querySelector('[type=submit]');
+        button.disabled = true;
+        button.textContent = 'Přihlašuji…';
+        $('login-form').setAttribute('aria-busy', 'true');
+        try {
+          const result = await api('/api/login', 'POST', { password: $('admin-password').value });
+          csrfToken = result.csrf;
+          $('login-error').textContent = '';
+          await enterApp();
+        } catch (error) {
+          $('login-error').textContent =
+            error.status === 429
+              ? error.message
+              : 'Přihlášení se nepodařilo. Ověř heslo a připojení k desce.';
+        } finally {
+          button.disabled = false;
+          button.textContent = 'Přihlásit';
+          $('login-form').removeAttribute('aria-busy');
+        }
+      };
+      $('logout').onclick = async () => {
+        try {
+          await api('/api/logout', 'POST', {});
+        } finally {
+          dirty.clear();
+          document.querySelectorAll('form').forEach(resetSecrets);
+          showLogin();
+        }
+      };
+      window.addEventListener('beforeunload', (e) => {
+        if (dirty.size) {
+          e.preventDefault();
+          e.returnValue = '';
+        }
+      });
+      (async () => {
+        try {
+          const auth = await api('/api/auth');
+          if (auth.authenticated) {
+            csrfToken = auth.csrf;
+            await enterApp();
+          }
+        } catch (error) {
+          showLogin('Deska není dostupná. Zkontroluj připojení a obnov stránku.');
+        }
+      })();
+    </script>
+  </body>
 </html>

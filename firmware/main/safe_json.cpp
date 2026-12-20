@@ -15,25 +15,30 @@ bool valid_envelope(const char *data, size_t length) {
     bool in_string = false;
     for (size_t i = 0; i < length; ++i) {
         const unsigned char ch = static_cast<unsigned char>(data[i]);
-        if (ch == 0) return false;
+        if (ch == 0)
+            return false;
         if (in_string) {
-            if (ch < 0x20) return false;
+            if (ch < 0x20)
+                return false;
             if (ch == '\\') {
-                if (++i >= length || data[i] == '\0') return false;
+                if (++i >= length || data[i] == '\0')
+                    return false;
                 // cJSON strings are NUL-terminated and cannot represent a
                 // decoded U+0000 without truncating values or object keys.
-                if (data[i] == 'u' && length - i >= 5 &&
-                    std::memcmp(data + i + 1, "0000", 4) == 0) return false;
+                if (data[i] == 'u' && length - i >= 5 && std::memcmp(data + i + 1, "0000", 4) == 0)
+                    return false;
             } else if (ch == '"') {
                 in_string = false;
             }
         } else if (ch == '"') {
             in_string = true;
         } else if (ch == '{' || ch == '[') {
-            if (depth == max_depth) return false;
+            if (depth == max_depth)
+                return false;
             containers[depth++] = static_cast<char>(ch);
         } else if (ch == '}' || ch == ']') {
-            if (depth == 0 || containers[depth - 1] != (ch == '}' ? '{' : '[')) return false;
+            if (depth == 0 || containers[depth - 1] != (ch == '}' ? '{' : '['))
+                return false;
             --depth;
         } else if (ch < 0x20 && ch != '\t' && ch != '\r' && ch != '\n') {
             return false;
@@ -47,23 +52,27 @@ bool unique_keys(const cJSON *container) {
     for (const cJSON *item = container->child; item != nullptr; item = item->next) {
         if (cJSON_IsObject(container)) {
             for (const cJSON *other = item->next; other != nullptr; other = other->next) {
-                if (std::strcmp(item->string, other->string) == 0) return false;
+                if (std::strcmp(item->string, other->string) == 0)
+                    return false;
             }
         }
-        if ((cJSON_IsObject(item) || cJSON_IsArray(item)) && !unique_keys(item)) return false;
+        if ((cJSON_IsObject(item) || cJSON_IsArray(item)) && !unique_keys(item))
+            return false;
     }
     return true;
 }
 } // namespace
 
 cJSON *safe_json_parse(const char *data, size_t length, size_t max_length) {
-    if (data == nullptr || length == 0 || length > max_length ||
-        length == std::numeric_limits<size_t>::max() || !valid_envelope(data, length)) return nullptr;
+    if (data == nullptr || length == 0 || length > max_length || length == std::numeric_limits<size_t>::max()
+        || !valid_envelope(data, length))
+        return nullptr;
 
     // Input may be a byte buffer without a terminator. Supply exactly one after
     // the bounded payload, then require cJSON to consume the complete document.
     char *terminated = static_cast<char *>(std::malloc(length + 1));
-    if (terminated == nullptr) return nullptr;
+    if (terminated == nullptr)
+        return nullptr;
     std::memcpy(terminated, data, length);
     terminated[length] = '\0';
     const char *end = nullptr;

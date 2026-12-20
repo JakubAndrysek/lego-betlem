@@ -1,57 +1,115 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="LEGO Betlém is a moving nativity display with local web controls, scheduled performances, lighting and donation-triggered runs.">
-  <title>LEGO Betlém | Project & operator guide</title>
-  <link rel="alternate" hreflang="cs" href="uvod.html">
-  <link rel="stylesheet" href="guide.css">
-</head>
-<body>
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="site-header wrap">
-    <a class="brand" href="./" aria-current="page"><span class="star" aria-hidden="true">✦</span> LEGO Betlém</a>
-    <nav aria-label="Main"><a href="uvod.html" hreflang="cs" lang="cs">Čeština</a><a href="spravce.html" lang="cs">Příručka správce</a><a href="https://github.com/JakubAndrysek/lego-betlem">GitHub ↗</a></nav>
-  </header>
-  <main id="main" class="wrap">
-    <section class="hero hero-panorama">
-      <div>
-        <p class="eyebrow">A moving LEGO nativity</p>
-        <h1>LEGO Betlém</h1>
-        <p class="lead">The original Arduino Mega still runs the motors. An ESP32-S3 switches power to the original system and adds web control, QR donation triggers and new lighting.</p>
-        <div class="actions">
-          <a class="button" href="spravce.html" lang="cs">Otevřít příručku správce <span aria-hidden="true">→</span></a>
-          <a class="quiet" href="spravce.html#potize" lang="cs">Rychlá diagnostika</a>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="LEGO Betlém is a moving nativity display with local web controls, scheduled performances, lighting and donation-triggered runs."
+    />
+    <title>LEGO Betlém | Project & operator guide</title>
+    <link rel="alternate" hreflang="cs" href="uvod.html" />
+    <link rel="stylesheet" href="guide.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header wrap">
+      <a class="brand" href="./" aria-current="page"
+        ><span class="star" aria-hidden="true">✦</span> LEGO Betlém</a
+      >
+      <nav aria-label="Main">
+        <a href="uvod.html" hreflang="cs" lang="cs">Čeština</a
+        ><a href="spravce.html" lang="cs">Příručka správce</a
+        ><a href="https://github.com/JakubAndrysek/lego-betlem">GitHub ↗</a>
+      </nav>
+    </header>
+    <main id="main" class="wrap">
+      <section class="hero hero-panorama">
+        <div>
+          <p class="eyebrow">A moving LEGO nativity</p>
+          <h1>LEGO Betlém</h1>
+          <p class="lead">
+            The original Arduino Mega still runs the motors. An ESP32-S3 switches power to the original system
+            and adds web control, QR donation triggers and new lighting.
+          </p>
+          <div class="actions">
+            <a class="button" href="spravce.html" lang="cs"
+              >Otevřít příručku správce <span aria-hidden="true">→</span></a
+            >
+            <a class="quiet" href="spravce.html#potize" lang="cs">Rychlá diagnostika</a>
+          </div>
         </div>
-      </div>
-      <figure>
-        <img src="images/betlem.jpg" width="1600" height="610" alt="Panoramic view of the complete LEGO nativity display" fetchpriority="high">
-      </figure>
-    </section>
-    <section class="features" aria-labelledby="features-title">
-      <h2 id="features-title">How it works</h2>
-      <div class="cards">
-        <article><h3>Motion</h3><p>An ESP32-S3 switches power to the original Arduino Mega. The Mega runs the motor sequences.</p></article>
-        <article><h3>Lighting</h3><p>Up to 18 lighting channels follow their own daily schedule, with individual effects and previews.</p></article>
-        <article><h3>Donations</h3><p>Visitors can donate using a payment QR code. The ESP32-S3 checks for incoming payments through the Fio API and can start the display during operating hours.</p></article>
-      </div>
-      <p class="note">Petr Sedlář created the LEGO nativity display. Jakub Andrysek is extending its technical setup, building on Tyfoza’s original eight-motor controller. The Arduino Mega, its firmware, the LCD and the motors are retained. <a href="https://tyfoza.github.io/posts/2022/12/ovladani-osmi-dc-motoru-zaroven/">Original project on the Tyfoza blog ↗</a></p>
-    </section>
-    <section class="gallery-section" aria-labelledby="gallery-title">
-      <h2 id="gallery-title">Display details</h2>
-      <div class="photo-gallery">
         <figure>
-          <a href="images/hlavni.jpg"><img src="images/hlavni.jpg" width="900" height="1000" alt="The nativity stable and figures" loading="lazy"></a>
-          <figcaption>The nativity stable and figures</figcaption>
+          <img
+            src="images/betlem.jpg"
+            width="1600"
+            height="610"
+            alt="Panoramic view of the complete LEGO nativity display"
+            fetchpriority="high"
+          />
         </figure>
-        <figure>
-          <a href="images/blok.jpg"><img src="images/blok.jpg" width="900" height="1430" alt="Village buildings and figures" loading="lazy"></a>
-          <figcaption>Village buildings and figures</figcaption>
-        </figure>
-      </div>
-    </section>
-  </main>
-  <footer class="wrap site-footer"><span>LEGO Betlém</span><a href="spravce.html#faq" lang="cs">FAQ pro správce →</a></footer>
-</body>
+      </section>
+      <section class="features" aria-labelledby="features-title">
+        <h2 id="features-title">How it works</h2>
+        <div class="cards">
+          <article>
+            <h3>Motion</h3>
+            <p>An ESP32-S3 switches power to the original Arduino Mega. The Mega runs the motor sequences.</p>
+          </article>
+          <article>
+            <h3>Lighting</h3>
+            <p>
+              Up to 18 lighting channels follow their own daily schedule, with individual effects and
+              previews.
+            </p>
+          </article>
+          <article>
+            <h3>Donations</h3>
+            <p>
+              Visitors can donate using a payment QR code. The ESP32-S3 checks for incoming payments through
+              the Fio API and can start the display during operating hours.
+            </p>
+          </article>
+        </div>
+        <p class="note">
+          Petr Sedlář created the LEGO nativity display. Jakub Andrysek is extending its technical setup,
+          building on Tyfoza’s original eight-motor controller. The Arduino Mega, its firmware, the LCD and
+          the motors are retained.
+          <a href="https://tyfoza.github.io/posts/2022/12/ovladani-osmi-dc-motoru-zaroven/"
+            >Original project on the Tyfoza blog ↗</a
+          >
+        </p>
+      </section>
+      <section class="gallery-section" aria-labelledby="gallery-title">
+        <h2 id="gallery-title">Display details</h2>
+        <div class="photo-gallery">
+          <figure>
+            <a href="images/hlavni.jpg"
+              ><img
+                src="images/hlavni.jpg"
+                width="900"
+                height="1000"
+                alt="The nativity stable and figures"
+                loading="lazy"
+            /></a>
+            <figcaption>The nativity stable and figures</figcaption>
+          </figure>
+          <figure>
+            <a href="images/blok.jpg"
+              ><img
+                src="images/blok.jpg"
+                width="900"
+                height="1430"
+                alt="Village buildings and figures"
+                loading="lazy"
+            /></a>
+            <figcaption>Village buildings and figures</figcaption>
+          </figure>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap site-footer">
+      <span>LEGO Betlém</span><a href="spravce.html#faq" lang="cs">FAQ pro správce →</a>
+    </footer>
+  </body>
 </html>
