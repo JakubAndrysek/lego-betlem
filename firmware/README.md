@@ -135,7 +135,7 @@ Checkpoint se zapisuje před zapnutím: pád mezi zápisem a zapnutím může
 odměnu ztratit. Platby při Stop se evidují bez odměny.
 
 Nejvyšší ID předpokládá vzrůstající ID; pozdější nižší ID se ignoruje.
-Limit odpovědi je 32 KiB / 128 transakcí. Výpadek delší než sedm dní nemusí
+Limit odpovědi je 128 KiB / 128 transakcí. Výpadek delší než sedm dní nemusí
 být dohledán. Jsou uloženy nejvýše čtyři bankovní identity; vytlačená identita
 při návratu dostane novou baseline. Nejde o garantovanou frontu odměn.
 Skutečná Fio banka nebyla testovaná reálným tokenem.
@@ -214,3 +214,40 @@ API `/api/status` přidává `time_valid`, `local_time`, `timezone`,
 Podporováno je 18 nezávislých GPIO světelných kanálů se společným pražským
 rozvrhem, čtyřmi efekty, plynulými přechody a časově omezenými náhledy.
 Výchozí kanály jsou vypnuté. Viz [konfigurace, zapojení a API osvětlení](../docs/09-osvetleni-led.md).
+
+## Aktualizace existujícího řadiče v prohlížeči
+
+Stránka instalátoru je v `docs/install.html`. GitHub Pages ji publikuje ze složky
+`/docs` spolu s příručkou. Použij desktopový Chrome nebo Edge a USB datový kabel.
+
+Po sestavení fyzického profilu ulož samotnou aplikaci do soukromé složky:
+
+```sh
+mkdir -p .device-local/updates
+chmod 700 .device-local/updates
+install -m 600 build-hardware/lego_betlem.bin .device-local/updates/lego-betlem-esp32s3-update.bin
+```
+
+Soubor předej správci přímo. Obsahuje výchozí heslo a serverový TLS klíč.
+Můžeš jej také zpřístupnit přes časově omezený HTTPS odkaz na
+`dev.kubaandrysek.cz` a použít parametr `binary` na stránce instalátoru.
+Pro jednoduchou adresu funguje například
+`install.html?binary=dev.kubaandrysek.cz/betlem.bin`.
+U časově omezené adresy s parametry zakóduj celý odkaz jako hodnotu `binary`.
+Hosting musí vrátit soubor přímo s hlavičkou
+`Access-Control-Allow-Origin: https://jakubandrysek.github.io`.
+Pokud CORS není k dispozici, lze soubor stáhnout a vybrat ručně.
+
+Na Windows 10 a 11 připoj nejprve nativní konektor **USB**. Ten používá
+USB Serial/JTAG přímo na ESP32-S3. Konektor **UART** vede přes samostatný
+převodník a může vyžadovat jeho ovladač. Na čistých Windows nech doběhnout
+automatickou instalaci ovladače a zkontroluj nový COM port.
+Instalátor kontroluje ESP32-S3, 8MB flash a stávající tabulku oddílů.
+Zapisuje jen aplikaci na `0x10000` a ověřuje kontrolní součet zápisu.
+Tento postup je určen pro už nainstalovaný Betlém. První instalace na
+prázdný ESP potřebuje plný postup nahrávání přes ESP-IDF z této příručky.
+Po aktualizaci lze na stejné stránce otevřít sériovou konzoli na 115 200 baud.
+
+Limit odpovědi Fio je 128 KiB a parser přijímá nejvýše 128 pohybů v jednom
+výpisu. Velikost výpisu závisí na pohybech v dotazovaném období. Délka
+provozu sama o sobě velikost nezvyšuje, protože se dotazuje klouzavé období.

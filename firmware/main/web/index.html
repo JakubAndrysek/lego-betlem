@@ -1643,6 +1643,9 @@
         invalid_mock_url: 'Neplatná adresa testovacího serveru',
         settings_changed: 'Používám nové nastavení',
         request_failed: 'Server není dostupný',
+        response_failed: 'Příjem odpovědi se nezdařil',
+        response_too_large: 'Odpověď banky přesahuje 128 KiB',
+        response_no_memory: 'Nedostatek volné paměti pro odpověď banky',
         http_error: 'Server vrátil chybu',
         invalid_response: 'Nerozpoznaná odpověď serveru',
         checkpoint_failed: 'Nepodařilo se uložit stav plateb',
@@ -1660,12 +1663,15 @@
           'invalid_response',
           'checkpoint_failed',
           'request_failed',
+          'response_failed',
+          'response_too_large',
+          'response_no_memory',
           'invalid_mock_url',
         ].includes(s.bank_state);
         $('bank-badge').textContent = good
           ? 'V pořádku'
           : bad
-            ? 'Zkontroluj připojení'
+            ? 'Kontrola selhala'
             : s.bank_state === 'disabled'
               ? 'Vypnuto'
               : 'Čekám';

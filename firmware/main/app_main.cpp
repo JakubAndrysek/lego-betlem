@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <string>
 #include <vector>
@@ -386,18 +387,43 @@ static void start_web() {
     ESP_LOGI(TAG, "Web server ready (%s)", web_scheme());
 }
 struct BankResponse {
-    std::string body;
-    bool overflow = false;
-};
-static esp_err_t receive_bank(esp_http_client_event_t *e) {
-    if (e->event_id == HTTP_EVENT_ON_DATA) {
-        auto *r = (BankResponse *)e->user_data;
-        if (r->body.size() + e->data_len > 32768) {
-            r->overflow = true;
-            return ESP_FAIL;
-        }
-        r->body.append((const char *)e->data, e->data_len);
+    char *body = nullptr;
+    size_t size = 0, capacity = 0;
+    bool overflow = false, out_of_memory = false;
+
+    ~BankResponse() {
+        std::free(body);
     }
+};
+static esp_err_t receive_bank(esp_http_client_event_t *event) {
+    if (event->event_id != HTTP_EVENT_ON_DATA || event->data_len <= 0)
+        return ESP_OK;
+    auto &response = *static_cast<BankResponse *>(event->user_data);
+    if (response.overflow || response.out_of_memory)
+        return ESP_FAIL;
+    const auto length = static_cast<size_t>(event->data_len);
+    if (length > BANK_RESPONSE_LIMIT - response.size) {
+        response.overflow = true;
+        return ESP_FAIL;
+    }
+    const size_t required = response.size + length + 1;
+    if (required > response.capacity) {
+        const auto declared = esp_http_client_get_content_length(event->client);
+        const size_t capacity =
+            declared > 0 && declared <= static_cast<int64_t>(BANK_RESPONSE_LIMIT)
+                ? std::max(required, static_cast<size_t>(declared) + 1)
+                : std::min(BANK_RESPONSE_LIMIT + 1, std::max(required, response.capacity + 4096));
+        auto *buffer = static_cast<char *>(std::realloc(response.body, capacity));
+        if (!buffer) {
+            response.out_of_memory = true;
+            return ESP_ERR_NO_MEM;
+        }
+        response.body = buffer;
+        response.capacity = capacity;
+    }
+    std::memcpy(response.body + response.size, event->data, length);
+    response.size += length;
+    response.body[response.size] = '\0';
     return ESP_OK;
 }
 static void bank_state(const char *state, int code = 0) {
@@ -462,16 +488,27 @@ static void bank_task(void *) {
         esp_http_client_handle_t client = esp_http_client_init(&opts);
         esp_err_t err = client ? esp_http_client_perform(client) : ESP_FAIL;
         int status = client ? esp_http_client_get_status_code(client) : 0;
+        const bool complete = client && esp_http_client_is_complete_data_received(client);
         if (client)
             esp_http_client_cleanup(client);
         std::vector<Donation> transactions;
-        if (!device_bank_epoch_current(settings.bank_epoch))
+        const bool current = device_bank_epoch_current(settings.bank_epoch);
+        const bool parsed = current && err == ESP_OK && status == 200 && complete && !response.overflow
+                            && !response.out_of_memory
+                            && parse_bank(response.body, response.size, transactions);
+        std::free(response.body);
+        response.body = nullptr;
+        if (!current)
             bank_state("settings_changed", status);
-        else if (err != ESP_OK || response.overflow)
-            bank_state("request_failed", status);
+        else if (response.overflow)
+            bank_state("response_too_large", status);
+        else if (response.out_of_memory)
+            bank_state("response_no_memory", status);
+        else if (err != ESP_OK || (status == 200 && !complete))
+            bank_state(status == 200 ? "response_failed" : "request_failed", status);
         else if (status != 200)
             bank_state("http_error", status);
-        else if (!parse_bank(response.body, transactions))
+        else if (!parsed)
             bank_state("invalid_response", status);
         else {
             uint64_t checkpoint = 0;

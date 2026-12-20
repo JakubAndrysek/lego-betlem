@@ -33,4 +33,23 @@ int main() {
     assert(!parse_bank("{}", result));
     assert(!parse_bank("not JSON", result));
     assert(!parse_bank(envelope(tx("\"bad-id\"", "10")), result));
+
+    // Reproduce the reported HTTP 200 response size and movement count.
+    std::string movements;
+    for (int id = 1; id <= 40; ++id) {
+        if (!movements.empty())
+            movements += ',';
+        movements += tx(std::to_string(id).c_str(), "50");
+    }
+    std::string report = envelope(movements);
+    report.insert(report.size() - 1, ",\"extra\":\"\"");
+    report.insert(report.size() - 2, 38036 - report.size(), 'x');
+    assert(report.size() == 38036);
+    result.clear();
+    assert(parse_bank(report, result) && result.size() == 40);
+    report.insert(report.size() - 2, BANK_RESPONSE_LIMIT - report.size(), 'x');
+    result.clear();
+    assert(parse_bank(report, result) && result.size() == 40);
+    report.insert(report.size() - 2, 1, 'x');
+    assert(!parse_bank(report, result));
 }

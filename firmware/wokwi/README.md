@@ -60,6 +60,33 @@ netvrdíme, že samotné CLI otevře lokální port 8180.
 
 ## Skutečný web ESP a lokální Python mock
 
+### Diagnostika odpovědi Fio
+
+Z kořene repozitáře spusť `python3 tools/fio_diagnose.py check`. Token zadej
+do skryté výzvy v terminálu. Skript provede jeden HTTPS dotaz na stejné období
+jako firmware (dnešek až sedm dní zpět podle UTC). Vypíše HTTP stav, čas,
+velikost těla, základní strukturu JSON a počet pohybů. Výpis můžeš sdílet,
+protože neobsahuje token, platební údaje ani URL. Pokud ESP průběžně dotazuje
+stejný účet, souběh dotazů může narazit na limit Fio.
+
+Pro simulaci spusť:
+
+```sh
+python3 tools/fio_diagnose.py mock --scenario reported
+```
+
+Ve VS Code spusť Wokwi s privátní bránou. V administraci simulátoru zvol
+**Testování · Python mock**, zadej
+`http://host.wokwi.internal:8082/v1/rest/last/mock-token/transactions.json`
+a ulož. Počkej na synchronizaci času a další kontrolu banky. Varianta
+`reported` simuluje HTTP 200 s 40 pohyby a tělem přesně 38 036 B.
+Varianta `large` vrátí HTTP 200 s tělem větším než 128 KiB. Restartem skriptu
+s `--scenario ok` dostaneš malý platný výpis. Varianta `truncated` vrátí
+HTTP 200 a ukončí přenos před deklarovanou délkou. Skutečný token zadávej
+pouze do lokálního příkazu `check`.
+
+### Test toku platby
+
 1. Spusť mock z kořene repozitáře:
 
    ```sh

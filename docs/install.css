@@ -1,0 +1,44 @@
+.install {
+  max-width: 800px;
+  padding-block: 2rem 3rem;
+}
+.install h1 {
+  font-size: clamp(2.4rem, 7vw, 4rem);
+}
+.install label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+}
+.install input {
+  max-width: 100%;
+}
+.install button {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+.install button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.install progress {
+  display: block;
+  width: 100%;
+  margin-top: 1rem;
+  accent-color: var(--gold);
+}
+.console-section {
+  margin-top: 2rem;
+}
+#log {
+  min-height: 12rem;
+  max-height: 32rem;
+  overflow: auto;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  background: #0a1613;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

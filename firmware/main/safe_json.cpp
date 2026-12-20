@@ -63,25 +63,35 @@ bool unique_keys(const cJSON *container) {
 }
 } // namespace
 
-cJSON *safe_json_parse(const char *data, size_t length, size_t max_length) {
-    if (data == nullptr || length == 0 || length > max_length || length == std::numeric_limits<size_t>::max()
-        || !valid_envelope(data, length))
-        return nullptr;
-
-    // Input may be a byte buffer without a terminator. Supply exactly one after
-    // the bounded payload, then require cJSON to consume the complete document.
-    char *terminated = static_cast<char *>(std::malloc(length + 1));
-    if (terminated == nullptr)
-        return nullptr;
-    std::memcpy(terminated, data, length);
-    terminated[length] = '\0';
+static cJSON *parse_terminated(const char *terminated, size_t length) {
     const char *end = nullptr;
     cJSON *root = cJSON_ParseWithLengthOpts(terminated, length + 1, &end, true);
     const bool complete = end == terminated + length;
-    std::free(terminated);
     if (root != nullptr && (!complete || !cJSON_IsObject(root) || !unique_keys(root))) {
         cJSON_Delete(root);
         return nullptr;
     }
     return root;
+}
+
+cJSON *safe_json_parse(const char *data, size_t length, size_t max_length) {
+    if (data == nullptr || length == 0 || length > max_length || length == std::numeric_limits<size_t>::max()
+        || !valid_envelope(data, length))
+        return nullptr;
+
+    char *terminated = static_cast<char *>(std::malloc(length + 1));
+    if (terminated == nullptr)
+        return nullptr;
+    std::memcpy(terminated, data, length);
+    terminated[length] = '\0';
+    auto *root = parse_terminated(terminated, length);
+    std::free(terminated);
+    return root;
+}
+
+cJSON *safe_json_parse_terminated(const char *data, size_t length, size_t max_length) {
+    if (!data || !length || length > max_length || length == std::numeric_limits<size_t>::max()
+        || data[length] != '\0' || !valid_envelope(data, length))
+        return nullptr;
+    return parse_terminated(data, length);
 }

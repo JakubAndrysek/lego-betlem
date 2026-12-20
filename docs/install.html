@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://dev.kubaandrysek.cz; base-uri 'none'; form-action 'none'">
+    <title>Aktualizace firmwaru | LEGO Betlém</title>
+    <link rel="stylesheet" href="guide.css">
+    <link rel="stylesheet" href="install.css">
+    <script src="vendor/js-md5-0.8.3/md5.min.js" defer></script>
+    <script type="module" src="install.mjs"></script>
+  </head>
+  <body>
+    <header class="site-header wrap">
+      <a class="brand" href="uvod.html"><span class="star" aria-hidden="true">✦</span> LEGO Betlém</a>
+      <nav aria-label="Hlavní navigace"><a href="spravce.html">Příručka správce</a></nav>
+    </header>
+    <main class="wrap install">
+      <h1>Aktualizace firmwaru</h1>
+      <p class="lead">Aktualizuj stávající řadič Betlému s ESP32‑S3 přímo z Chromu nebo Edge na počítači.</p>
+      <section class="note">
+        <h2>Nahrání</h2>
+        <ol>
+          <li>Připoj datový kabel do konektoru <strong>USB</strong> přímo na ESP32‑S3. Konektor <strong>UART</strong> používá samostatný převodník a může vyžadovat jeho ovladač.</li>
+          <li>Použij firmware z odkazu od správce nebo vyber stažený soubor ručně.</li>
+          <li>Stiskni <strong>Připojit a nahrát</strong> a vyber sériový port zařízení.</li>
+        </ol>
+        <p>Soubor se čte v prohlížeči. Instalátor ověří typ čipu, velikost flash a rozložení oddílů. Zapíše jen aplikaci, aby zůstalo uložené nastavení Wi‑Fi, Fio i rozvrhu.</p>
+        <label for="firmware">Soubor s firmwarem</label>
+        <input id="firmware" type="file" accept=".bin,application/octet-stream">
+        <p id="remote-source" hidden>Firmware je připravený ke stažení z <strong>dev.kubaandrysek.cz</strong>. Pokud automatické stažení selže, <a id="download" rel="noreferrer" download>stáhni soubor přímo</a> a vyber ho výše.</p>
+        <div class="actions"><button id="flash" class="button" disabled>Připojit a nahrát</button></div>
+        <progress id="progress" max="100" value="0" aria-label="Průběh nahrávání"></progress>
+        <p id="status" role="status">Vyber aktualizační soubor.</p>
+        <details>
+          <summary>Když se port nepřipojí</summary>
+          <p>Na Windows 10 nebo 11 zkontroluj ve Správci zařízení, zda po připojení přibyl COM port. Když chybí, podrž BOOT, krátce stiskni EN/RESET a pusť BOOT. Potom zkus nahrávání znovu. Při chybě oddílů předej text z konzole správci.</p>
+        </details>
+      </section>
+      <section class="console-section">
+        <h2>Sériová konzole</h2>
+        <p>Po nahrání můžeš připojit konzoli na 115 200 baud. Pro zobrazení startu firmwaru stiskni EN/RESET na desce.</p>
+        <div class="actions">
+          <button id="monitor" class="button" disabled>Připojit konzoli</button>
+          <button id="stop" class="button" disabled>Odpojit</button>
+          <button id="clear" class="button">Vymazat výpis</button>
+        </div>
+        <pre id="log" tabindex="0" aria-label="Výpis sériové konzole"></pre>
+      </section>
+    </main>
+  </body>
+</html>

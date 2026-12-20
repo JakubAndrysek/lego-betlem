@@ -9,7 +9,11 @@ static cJSON *field(cJSON *transaction, const char *column) {
     return cJSON_GetObjectItemCaseSensitive(cJSON_GetObjectItemCaseSensitive(transaction, column), "value");
 }
 bool parse_bank(const std::string &body, std::vector<Donation> &result) {
-    cJSON *root = safe_json_parse(body.data(), body.size(), 32768);
+    return parse_bank(body.c_str(), body.size(), result);
+}
+
+bool parse_bank(const char *body, std::size_t length, std::vector<Donation> &result) {
+    cJSON *root = safe_json_parse_terminated(body, length, BANK_RESPONSE_LIMIT);
     if (!root)
         return false;
     cJSON *statement = cJSON_GetObjectItemCaseSensitive(root, "accountStatement");
