@@ -12,7 +12,7 @@ napájení celé původní jednotky přes relé na **GPIO14**. **GPIO13** je rez
 ESP přidává také spouštění za dary přes QR platbu a nové osvětlení s vlastním
 rozvrhem.
 
-Projekt navazuje na [původní řízení osmi motorů z blogu Tyfoza](https://tyfoza.github.io/posts/2022/12/ovladani-osmi-dc-motoru-zaroven/).
+LEGO betlém vytvořil **Petr Sedlář**. **Jakub Andrysek** rozšiřuje jeho technické zajištění a navazuje na [původní řízení osmi motorů od Tyfozy](https://tyfoza.github.io/posts/2022/12/ovladani-osmi-dc-motoru-zaroven/).
 
 - [Osvětlení: 18 GPIO kanálů, efekty a denní rozvrh](docs/09-osvetleni-led.md)
 - [První připojení, RGB LED, BOOT a testovací platby](docs/08-prvni-spusteni-wifi-a-test-plateb.md)
