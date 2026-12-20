@@ -120,20 +120,35 @@ function image(project = 'lego_betlem', simulation = false) {
     const remote = 'https://dev.kubaandrysek.cz/betlem.bin';
     const remotePage = base + 'install.html?binary=dev.kubaandrysek.cz/betlem.bin';
     let remoteStatus = 404;
+    let allowCors = true;
     await page.route(remote, async (route) => {
       await route.fulfill({
         status: remoteStatus,
-        headers: { 'Access-Control-Allow-Origin': 'https://example.test' },
+        headers: {
+          'Access-Control-Allow-Origin': allowCors ? 'https://example.test' : 'https://other.example',
+        },
         contentType: 'application/octet-stream',
         body: valid,
       });
     });
     await page.goto(remotePage);
     assert.equal(await page.locator('#download').getAttribute('href'), remote);
+    const check = () => page.locator('#check').click();
+    await check();
+    await expect(/HTTP 404/);
     await apply();
     await expect(/HTTP 404/);
     assert(!(await page.evaluate(() => window.calls.some((c) => c[0] === 'write'))));
     remoteStatus = 200;
+    allowCors = false;
+    await check();
+    await expect(/Firmware nelze stáhnout/);
+    allowCors = true;
+    await check();
+    await expect(/Soubor Betléma pro ESP32/);
+    const digest = createHash('sha256').update(valid).digest('hex');
+    await page.locator('#log').filter({ hasText: digest }).waitFor();
+    assert.deepEqual(await page.evaluate(() => window.calls), []);
     await apply();
     await expect(/zapsán a zařízení restartováno/);
     assert(await page.evaluate(() => window.calls.some((c) => c[0] === 'write' && c[1] === 0x10000)));

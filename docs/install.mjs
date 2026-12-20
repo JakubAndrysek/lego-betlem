@@ -10,6 +10,7 @@ const FIRMWARE_ORIGIN = 'https://dev.kubaandrysek.cz';
 const byId = (id) => document.getElementById(id);
 const file = byId('firmware');
 const flash = byId('flash');
+const check = byId('check');
 const monitor = byId('monitor');
 const stop = byId('stop');
 const log = byId('log');
@@ -49,7 +50,9 @@ function append(text) {
 }
 
 function controls() {
-  flash.disabled = !supported || busy || (!file.files.length && !remoteUrl);
+  const sourceSelected = file.files.length > 0 || Boolean(remoteUrl);
+  flash.disabled = !supported || busy || !sourceSelected;
+  check.disabled = !window.isSecureContext || busy || !sourceSelected;
   monitor.disabled = !supported || busy;
   stop.disabled = !reader;
   file.disabled = busy;
@@ -124,6 +127,29 @@ async function readUpdate(selected) {
   }
   return validateUpdate(buffer.slice(0, size));
 }
+
+check.addEventListener('click', async () => {
+  busy = true;
+  controls();
+  progress.value = 0;
+  const selected = file.files[0];
+  try {
+    const update = await readUpdate(selected);
+    const digest = await sha256(update);
+    status.textContent = 'Soubor Betléma pro ESP32‑S3 je v pořádku. USB nebylo potřeba.';
+    append(
+      '\nOvěření souboru: ' +
+        (selected ? 'lokální soubor' : 'stažení z hostingu, HTTP a CORS v pořádku') +
+        '\nVelikost: ' + update.length + ' B\nSHA-256: ' + digest + '\n',
+    );
+  } catch (error) {
+    status.textContent = error.message;
+    append(status.textContent + '\n');
+  } finally {
+    busy = false;
+    controls();
+  }
+});
 
 flash.addEventListener('click', async () => {
   busy = true;

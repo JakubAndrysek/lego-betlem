@@ -30,7 +30,10 @@
         <label for="firmware">Soubor s firmwarem</label>
         <input id="firmware" type="file" accept=".bin,application/octet-stream">
         <p id="remote-source" hidden>Firmware je připravený ke stažení z <strong>dev.kubaandrysek.cz</strong>. Pokud automatické stažení selže, <a id="download" rel="noreferrer" download>stáhni soubor přímo</a> a vyber ho výše.</p>
-        <div class="actions"><button id="flash" class="button" disabled>Připojit a nahrát</button></div>
+        <div class="actions">
+          <button id="flash" class="button" disabled>Připojit a nahrát</button>
+          <button id="check" class="button" disabled>Ověřit soubor bez USB</button>
+        </div>
         <progress id="progress" max="100" value="0" aria-label="Průběh nahrávání"></progress>
         <p id="status" role="status">Vyber aktualizační soubor.</p>
         <details>
