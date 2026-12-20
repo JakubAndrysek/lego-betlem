@@ -1,12 +1,16 @@
 # LEGO Betlém
 
 Pro veřejný web v GitHub Pages zvol **Settings → Pages → Deploy from a branch → main → /docs**.
-Vstupní stránka je [anglický přehled](docs/index.html), pro obsluhu je připravena
+Web má [anglický úvod](docs/index.html) a [český úvod](docs/uvod.html). Pro obsluhu je připravena
 [česká příručka správce](docs/spravce.html).
 
 Původní **Arduino Mega, LCD, motory i jeho firmware zůstávají beze změny**.
 ESP32-S3 DevKit bez PSRAM přidává Wi-Fi/web, bankovní API a časované zapínání
 napájení celé původní jednotky přes relé na **GPIO14**. **GPIO13** je rezervní.
+ESP přidává také spouštění za dary přes QR platbu a nové osvětlení s vlastním
+rozvrhem.
+
+Projekt navazuje na [původní řízení osmi motorů z blogu Tyfoza](https://tyfoza.github.io/posts/2022/12/ovladani-osmi-dc-motoru-zaroven/).
 
 - [Osvětlení: 18 GPIO kanálů, efekty a denní rozvrh](docs/09-osvetleni-led.md)
 - [První připojení, RGB LED, BOOT a testovací platby](docs/08-prvni-spusteni-wifi-a-test-plateb.md)
