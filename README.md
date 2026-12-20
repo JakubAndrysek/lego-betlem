@@ -1,5 +1,7 @@
 # LEGO Betlém
 
+![Panoramatický pohled na celý LEGO betlém](docs/images/betlem.jpg)
+
 Pro veřejný web v GitHub Pages zvol **Settings → Pages → Deploy from a branch → main → /docs**.
 Web má [anglický úvod](docs/index.html) a [český úvod](docs/uvod.html). Pro obsluhu je připravena
 [česká příručka správce](docs/spravce.html).
@@ -40,3 +42,9 @@ Bezpečnostní model a pravidla publikování jsou v [SECURITY.md](SECURITY.md).
 
 Osvětlení má vlastní denní rozvrh a 18 samostatně nastavitelných světelných
 kanálů. Jeho nastavení ani náhled neovládají motorové relé.
+
+## Detaily betlému
+
+| Jesličky a postavy | Domy a postavy ve vesnici |
+| :---: | :---: |
+| <img src="docs/images/hlavni.jpg" width="320" alt="Stáj s jesličkami a postavami"> | <img src="docs/images/blok.jpg" width="320" alt="Domy a postavy ve vesnici"> |

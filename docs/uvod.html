@@ -15,7 +15,7 @@
     <nav aria-label="Hlavní navigace"><a href="./" hreflang="en" lang="en">English</a><a href="spravce.html">Příručka správce</a><a href="https://github.com/JakubAndrysek/lego-betlem">GitHub ↗</a></nav>
   </header>
   <main id="main" class="wrap">
-    <section class="hero">
+    <section class="hero hero-panorama">
       <div>
         <p class="eyebrow">Pohyblivý LEGO betlém</p>
         <h1>LEGO Betlém</h1>
@@ -26,8 +26,7 @@
         </div>
       </div>
       <figure>
-        <img src="images/14_drzak_uchyceni2.jpg" width="917" height="765" alt="Původní motor v bílém držáku na základně LEGO.">
-        <figcaption>Jeden z držáků motorů původního Betlému</figcaption>
+        <img src="images/betlem.jpg" width="1600" height="610" alt="Panoramatický pohled na celý LEGO betlém" fetchpriority="high">
       </figure>
     </section>
     <section class="features" aria-labelledby="features-title">
@@ -38,6 +37,19 @@
         <article><h3>Dary přes QR platbu</h3><p>Návštěvníci mohou přispět pomocí QR platby. ESP32-S3 sleduje příchozí platby přes Fio API a v provozní době po přijetí daru může Betlém spustit.</p></article>
       </div>
       <p class="note">Projekt navazuje na původní Tyfozovo řízení osmi motorů. Zachovává Arduino Mega, jeho firmware, LCD i motory. <a href="https://tyfoza.github.io/posts/2022/12/ovladani-osmi-dc-motoru-zaroven/">Původní projekt na blogu Tyfoza ↗</a></p>
+    </section>
+    <section class="gallery-section" aria-labelledby="gallery-title">
+      <h2 id="gallery-title">Detaily betlému</h2>
+      <div class="photo-gallery">
+        <figure>
+          <a href="images/hlavni.jpg"><img src="images/hlavni.jpg" width="900" height="1000" alt="Stáj s jesličkami a postavami" loading="lazy"></a>
+          <figcaption>Stáj s jesličkami a postavami</figcaption>
+        </figure>
+        <figure>
+          <a href="images/blok.jpg"><img src="images/blok.jpg" width="900" height="1430" alt="Domy a postavy ve vesnici" loading="lazy"></a>
+          <figcaption>Domy a postavy ve vesnici</figcaption>
+        </figure>
+      </div>
     </section>
   </main>
   <footer class="wrap site-footer"><span>LEGO Betlém</span><a href="spravce.html#faq">FAQ pro správce →</a></footer>
